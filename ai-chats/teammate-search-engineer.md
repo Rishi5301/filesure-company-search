@@ -3252,3 +3252,788 @@ The user approved the database and search phase, including your two earlier edit
 
 You own package.json, package-lock.json, test/ and src/search/; the designer owns app/ except app/api; I own .github, task.md, CLAUDE.md and vercel.json. After a restart the designer answers to the address adesigner-1631917ec3aad538. No commits, no Neon changes. Report item 1 as soon as it is ready, without waiting for item 2.
 </teammate-message>
+
+## Claude (2026-12-27 20:13 UTC)
+
+Item 1 first. I'll read the user's exact words and the current scripts, then check the Neon and Vercel docs.
+
+**Tool call: Bash**
+
+``````json
+{
+  "command": "cd ~/.claude/projects/-home-rajarshi-verma-Desktop-filesure/ && python3 - <<'E'\nimport json,glob,os\nout=[]\nfor f in sorted(glob.glob('*.jsonl'),key=os.path.getmtime)[-3:]:\n  for l in open(f):\n    try:d=json.loads(l)\n    except:continue\n    if d.get('type')!='user' or (d.get('origin') or {}).get('kind')!='human':continue\n    c=d['message']['content']; t=c if isinstance(c,str) else '\\n'.join(x.get('text','') for x in c if x.get('type')=='text')\n    out.append((d['timestamp'],f[:8],t))\nfor x in sorted(set(out))[-3:]: print('=====',*x,sep='\\n')\nE\ncd /home/rajarshi-verma/Desktop/filesure; date; git log --oneline | head -3; git status --short | grep -v ai-chats; ls docs app app/* ; cat scripts/db.ts scripts/target.ts scripts/migrate.ts .env.example db/migrations/0002*; grep -oE '^[A-Z_]+=' .env.local"
+}
+``````
+
+**Tool call: mcp__context7__query-docs**
+
+``````json
+{
+  "libraryId": "/neondatabase/website",
+  "query": "roles created with SQL: privileges, neon_superuser, reset password in console, CREATEROLE neondb_owner, password requirements"
+}
+``````
+
+**Tool call: mcp__context7__resolve-library-id**
+
+``````json
+{
+  "libraryName": "Vercel",
+  "query": "vercel env add production sensitive variable, redeploy after changing environment variables"
+}
+``````
+
+_Tool output: 17638 characters, not included._
+
+_Tool output: 5617 characters, not included._
+
+_Tool output: 1631 characters, not included._
+
+**Tool call: ToolSearch**
+
+``````json
+{
+  "query": "select:mcp__Neon__search_docs,mcp__Neon__get_doc"
+}
+``````
+
+_Tool output: 130 characters, not included._
+
+**Tool call: mcp__context7__query-docs**
+
+``````json
+{
+  "libraryId": "/neondatabase/website",
+  "query": "Manage roles with SQL password requirements 60 bits entropy plaintext hashed password not supported ALTER ROLE; SQL Editor history saved queries"
+}
+``````
+
+**Tool call: mcp__context7__query-docs**
+
+``````json
+{
+  "libraryId": "/websites/vercel",
+  "query": "add environment variable in project settings Production only, Sensitive environment variables, changes apply only to new deployments redeploy"
+}
+``````
+
+**Tool call: mcp__context7__query-docs**
+
+``````json
+{
+  "libraryId": "/websites/vercel_cli",
+  "query": "vercel env add production from stdin --sensitive, vercel env ls names only, vercel redeploy"
+}
+``````
+
+_Tool output: 4059 characters, not included._
+
+_Tool output: 3951 characters, not included._
+
+_Tool output: 3462 characters, not included._
+
+## Claude (2026-12-27 20:14 UTC)
+
+Useful: psql's safe `\password` command doesn't work on Neon, which only accepts plain-text passwords. Two questions are left for the docs.
+
+**Tool call: mcp__Neon__get_doc**
+
+``````json
+{
+  "slug": "docs/manage/roles"
+}
+``````
+
+**Tool call: mcp__Neon__get_doc**
+
+``````json
+{
+  "slug": "docs/get-started/query-with-neon-sql-editor"
+}
+``````
+
+**Tool call: mcp__Neon__search_docs**
+
+``````json
+{
+  "query": "reset password in console for a role created with SQL CREATE ROLE",
+  "limit": 6
+}
+``````
+
+**Tool call: mcp__context7__query-docs**
+
+``````json
+{
+  "libraryId": "/neondatabase/website",
+  "query": "Vercel native integration environment variables DATABASE_URL set automatically neondb_owner; instant restore Free plan window; restoring branch changes role passwords"
+}
+``````
+
+_Tool output: 16280 characters, not included._
+
+_Tool output: 4925 characters, not included._
+
+_Tool output: 4091 characters, not included._
+
+_Tool output: 43588 characters, not included._
+
+**Tool call: Bash**
+
+``````json
+{
+  "command": "cd /home/rajarshi-verma/Desktop/filesure; S=/tmp/claude-1000/s/426679211475/scratchpad; cp db/migrations/0002_read_only_role.sql $S/0002.old.sql; python3 - <<'E'\ndef sub(s,a,b,n=1):\n    assert a in s, a[:80]\n    return s.replace(a,b,n)\np='db/migrations/0002_read_only_role.sql'\nopen(p,'w').write('''-- Up Migration\n\n-- The role the app uses. Its first password is random and nobody knows it: replace it in the Neon console\n-- (Roles, app_reader, Reset password), which only works for a role that already has one. See docs/production-setup.md.\ndo $$ begin\n  if not exists (select from pg_roles where rolname = 'app_reader') then\n    execute format('create role app_reader login password %L', 'Aa1-' || gen_random_uuid() || gen_random_uuid());\n  end if;\nend $$;\ngrant usage on schema public to app_reader;\ngrant select on company, old_name, search_name, word, import_log to app_reader;\n-- On the role, because Neon's pooler does not support SET per connection.\nalter role app_reader set statement_timeout = '3s';\n\n-- Down Migration\n\ngrant app_reader to current_user with inherit true, set true; -- without it, only a superuser may run the next line\ndrop owned by app_reader;\ndrop role app_reader;\n''')\np='scripts/db.ts';s=open(p).read()\ns=sub(s,\"import { searchTablesMatch, suppliedDataset }\",\"import { readerProblems, searchTablesMatch, suppliedDataset }\")\ns=sub(s,\"  console.log(`${values.production ? 'PRODUCTION' : 'development'}: ${host}`)\",\"  console.log(`${values.production ? 'PRODUCTION' : 'development'}: ${host.replace(/^(ep-\\\\w+-\\\\w+).*/, '$1...')}`) // enough to recognise it\")\ns=sub(s,\"    if (stale.length || facts.some((f) => !f.ok)) process.exitCode = 1\",\"\"\"    const reader = await readerProblems(db)\n    console.log(reader.length ? `app_reader is not safe to use:\\\\n  ${reader.join('\\\\n  ')}` : 'app_reader can read every table and change none.')\n    const users = (await db.query(`select distinct usename from pg_stat_activity where datname = current_database() and pid <> pg_backend_pid() and usename is not null order by 1`)).rows\n    console.log(`Connected right now, besides this command: ${users.map((u) => u.usename).join(', ') || 'nobody'}`)\n    if (stale.length || reader.length || facts.some((f) => !f.ok)) process.exitCode = 1\"\"\")\nopen(p,'w').write(s)\np='scripts/dataset-check.ts';s=open(p).read()\ns=sub(s,\"// Two separate questions about a loaded database:\",\"// Three separate questions about a loaded database:\")\ns=sub(s,\"// - suppliedDataset:\",\"// - readerProblems: can the app's role read everything it needs, change nothing, and is it cut off after 3 seconds?\\n// - suppliedDataset:\")\ns=sub(s,\"const FACTS:\",\"\"\"export async function readerProblems(db: Database): Promise<string[]> {\n  const { rows: [role] } = await db.query(`select rolsuper or rolcreaterole or rolcreatedb or rolbypassrls as powerful, rolconfig::text as settings,\n    (select string_agg(r.rolname, ', ') from pg_auth_members m join pg_roles r on r.oid = m.roleid where m.member = a.oid) as member_of\n    from pg_roles a where rolname = 'app_reader'`)\n  if (!role) return ['the role does not exist: run the migrations']\n  const problems = []\n  if (role.powerful || role.member_of) problems.push(`it has more rights than reading (${role.member_of ?? 'role attributes'})`)\n  if (!role.settings?.includes('statement_timeout=3s')) problems.push('its 3-second limit is missing')\n  if ((await db.query(`select has_schema_privilege('app_reader', 'public', 'create') as yes`)).rows[0].yes) problems.push('it can create tables')\n  const { rows: tables } = await db.query(`select relname as name, has_table_privilege('app_reader', oid, 'select') as reads,\n    has_table_privilege('app_reader', oid, 'insert, update, delete, truncate') as writes\n    from pg_class where relkind = 'r' and relnamespace = 'public'::regnamespace and relname <> 'pgmigrations'`)\n  for (const t of tables) {\n    if (!t.reads) problems.push(`it cannot read ${t.name}`)\n    if (t.writes) problems.push(`it can change ${t.name}`)\n  }\n  return problems\n}\n\nconst FACTS:\"\"\")\nopen(p,'w').write(s)\np='test/import.test.ts';s=open(p).read()\ns=sub(s,\"import { searchTablesMatch, suppliedDataset }\",\"import { readerProblems, searchTablesMatch, suppliedDataset }\")\ns=sub(s,\"  const start = performance.now()\\n  await assert.rejects(app.query('select pg_sleep(10)')\",\"\"\"  assert.deepEqual(await readerProblems(owner), [])\n  await owner.query('grant update on word to app_reader')\n  assert.deepEqual(await readerProblems(owner), ['it can change word'])\n  await owner.query('revoke update on word from app_reader')\n  const start = performance.now()\n  await assert.rejects(app.query('select pg_sleep(10)')\"\"\")\ns=sub(s,\"test('production is never the default'\",\"\"\"test('an owner without superuser rights, as on Neon, can run every migration, import, and undo it all', async () => {\n  const small = await temporaryDatabase({ load: false })\n  const superuser = new pg.Client(small.ownerUrl)\n  await superuser.connect()\n  try {\n    await migrate(small.ownerUrl, { direction: 'down', count: 2 })\n    await superuser.query(`create role neondb_owner login createrole createdb password 'local'`)\n    await superuser.query('create database neondb owner neondb_owner')\n    const url = small.ownerUrl.replace('owner:', 'neondb_owner:').replace('/companies', '/neondb')\n    assert.equal((await migrate(url)).length, 2)\n    const db = new pg.Client(url)\n    await db.connect()\n    await importCompanies(db, csv)\n    assert.deepEqual(await readerProblems(db), [])\n    await db.query(`alter role app_reader password 'replaced'`) // it has the right to, because it made the role\n    await db.end()\n    assert.equal((await migrate(url, { direction: 'down', count: 2 })).length, 2)\n    assert.equal((await superuser.query(`select from pg_roles where rolname = 'app_reader'`)).rowCount, 0)\n  } finally { await superuser.end(); await small.stop() }\n})\n\ntest('production is never the default'\"\"\")\nopen(p,'w').write(s)\nE\nnpm run -s typecheck; npm test 2>&1 | grep -E \"^not ok|^# (pass|fail)|^    [+-]|^    [A-Za-z\\\"].*\"\ncp db/migrations/0002_read_only_role.sql $S/0002.new.sql; cp $S/0002.old.sql db/migrations/0002_read_only_role.sql; echo \"--- with the old migration:\"; npm test 2>&1 | grep -E \"^not ok|^# (pass|fail)|permission\"; cp $S/0002.new.sql db/migrations/0002_read_only_role.sql\nsed -n '/sslmode/,/}/p' node_modules/pg-connection-string/index.js | head -70; grep -n \"channel\" node_modules/pg-connection-string/index.js node_modules/pg/lib/client.js | head; command -v wl-copy xclip psql vercel"
+}
+``````
+
+_Tool output: 2192 characters, not included._
+
+**Tool call: Bash**
+
+``````json
+{
+  "command": "cd /home/rajarshi-verma/Desktop/filesure; S=/tmp/claude-1000/s/426679211475/scratchpad; cat > docs/production-setup.md <<'E'\n# Setting up the production database\n\n**Status: not run yet. Running it needs the user's approval.** The commands were rehearsed on a temporary local database. The steps in the Neon and Vercel websites come from their documentation (28 Dec 2026).\n\nWhat remains: the production database needs its tables, its 600 companies and a password for `app_reader`, the role the site uses, which can only read. Then Vercel needs that role's address.\n\n**Rules for secrets**\n\n- Use your own terminal window, not Claude Code: what runs there ends up in the published chats.\n- Copy addresses with the copy button, without showing them. Never paste one into a chat, a file or a command.\n- Two addresses are involved. The **owner** address can change everything and is only for steps 1 to 4. The **app_reader** address is the only one that goes to Vercel.\n\n## 1. Give the terminal the owner address\n\nIn Neon: project `filesure-company-search`, **Connect**. Choose branch `production`, database `neondb`, role `neondb_owner`, and turn connection pooling **off**. Copy the connection string.\n\nIn a new terminal, in the project folder, run this line, paste, and press Enter. Nothing is shown while you paste, and the address does not go into the shell history.\n\n```bash\nread -rs PRODUCTION_DIRECT_URL && export PRODUCTION_DIRECT_URL\n```\n\nA security warning about `sslmode` may appear in the next steps. It is harmless: our version of the driver already checks the certificate fully.\n\n## 2. Create the tables and the read-only role\n\n```bash\nnpm run migrate -- --production\n```\n\nIt must say `PRODUCTION` and `Waiting: 0001_tables, 0002_read_only_role`. If it lists anything else, stop. Type `production` to go ahead. Either both files are applied or neither is.\n\n## 3. Load the companies\n\n```bash\nnpm run import -- --production\n```\n\nBefore saving, it shows the plan: 600 added, 0 updated, 0 removed, 90 old names added. If the numbers differ, press Enter to cancel, and nothing is saved. Otherwise type `production`.\n\n## 4. Check\n\n```bash\nnpm run check -- --production\n```\n\nEvery row must say `true`, and it must say `app_reader can read every table and change none.`\n\nKeep this terminal open for step 7.\n\n## 5. Give app_reader a real password\n\nThe migration gives it a random password that nobody has seen. In Neon, on branch `production`: **Postgres database > Roles**, then **Reset password** in the menu of `app_reader`. Close the window without copying: the next step copies the whole address.\n\nDo not set this password in Neon's SQL Editor. It keeps a history of every statement.\n\n## 6. Give Vercel the address\n\n1. In Neon, **Connect**: branch `production`, database `neondb`, role **`app_reader`**, connection pooling **on**. Copy the connection string.\n2. In Vercel: the project, **Environment Variables**. If a `DATABASE_URL` is already there, stop and find out who added it: Neon's Vercel integration adds one with the owner role.\n3. Add `DATABASE_URL`, paste the address, choose **Production** only, keep it a Secret, and save.\n4. **Deployments**, the newest one, **Redeploy**. A new variable only reaches new deployments.\n\n## 7. Confirm the live site\n\n1. Open the site's address followed by `/api/search?q=manthan+logistics`. It must list 7 companies.\n2. Within a minute, run step 4 again. `Connected right now` must include `app_reader`. `neondb_owner` there would mean the site has the owner address: remove the variable at once and repeat step 6. Close Neon's SQL Editor first, because it also connects as the owner.\n3. Close the terminal. That forgets the owner address.\n\n## Undoing each step\n\n| Step | How to undo it |\n|---|---|\n| 1 | Close the terminal |\n| 2 and 3, and the role in 5 | Run the SQL below in Neon's SQL Editor, on branch `production`. It deletes our tables, their data and the role. Do step 6 first if the site is already using them |\n| 5, if the password may have leaked | Reset it again, then repeat step 6 |\n| 6 | Delete the variable in Vercel and redeploy. The page still opens, but searches say they are unavailable |\n\n```sql\nbegin;\ngrant app_reader to current_user with inherit true, set true;\ndrop owned by app_reader;\ndrop role app_reader;\ndrop table import_log, word, search_name, old_name, company, pgmigrations;\ndrop extension fuzzystrmatch;\ncommit;\n```\n\nNeon can also restore the branch to an earlier moment, up to 6 hours back on the Free plan.\n\n## Good to know\n\n- `neondb_owner` has a different password on `development`: it was reset when that branch was made. Nothing in this project uses production's.\n- A new branch made from `production`, or resetting `development` from it, copies production's passwords. Reset them on that branch afterwards.\n- For a later data file, repeat steps 1, 3 and 4 only.\nE\ncat > $S/rehearse.ts <<'E'\nimport { createRequire } from 'node:module'\nimport { writeFileSync } from 'node:fs'\nimport { temporaryDatabase } from '/home/rajarshi-verma/Desktop/filesure/scripts/temporary-db.ts'\nimport { migrate } from '/home/rajarshi-verma/Desktop/filesure/scripts/migrate.ts'\nconst pg = createRequire('/home/rajarshi-verma/Desktop/filesure/package.json')('pg')\nasync function main() {\n  const t = await temporaryDatabase({ load: false }); await migrate(t.ownerUrl, { direction: 'down', count: 2 })\n  const su = new pg.Client(t.ownerUrl); await su.connect()\n  await su.query(`create role neondb_owner login createrole createdb password 'OwnerSecret99'`); await su.query('create database neondb owner neondb_owner'); await su.end()\n  writeFileSync(process.argv[2]!, t.ownerUrl.replace('owner:local', 'neondb_owner:OwnerSecret99').replace('/companies', '/neondb'))\n  process.on('SIGTERM', () => void t.stop().then(() => process.exit()))\n}\nmain()\nE\ncat > $S/rehearse.py <<'E'\nimport pty,os,subprocess,time,select,re,signal,json,urllib.request\nS='/tmp/claude-1000/s/426679211475/scratchpad/'; R='/home/rajarshi-verma/Desktop/filesure'\nf=S+'url.txt'\nif os.path.exists(f): os.remove(f)\ndb=subprocess.Popen(['node','--import','tsx',S+'rehearse.ts',f],cwd=R)\nwhile not os.path.exists(f) or not open(f).read(): time.sleep(.3)\nurl=open(f).read(); doc=open(R+'/docs/production-setup.md').read()\ncmds=re.findall(r'```bash\\n(.*?)\\n```',doc,re.S); sql=re.search(r'```sql\\n(.*?)\\n```',doc,re.S)[1]\nhist=S+'hist'; open(hist,'w').close(); log=''\npid,fd=pty.fork()\nif pid==0:\n    os.chdir(R); os.environ['HISTFILE']=hist; os.environ['PS1']='READY> '\n    os.execvp('bash',['bash','--norc','-i'])\ndef until(*pats,t=60):\n    global log; buf=''; end=time.time()+t\n    while time.time()<end:\n        if select.select([fd],[],[],.3)[0]: buf+=os.read(fd,65536).decode(errors='replace')\n        if any(p in buf for p in pats): break\n    log+=buf; return buf\ndef send(s): os.write(fd,(s+'\\n').encode())\nuntil('READY> ')\nsend(cmds[0]); time.sleep(.5); send(url); until('READY> ')\ndef go(c,answer=None):\n    send(c); b=until('to go ahead: ','READY> ') if answer is not None else until('READY> ')\n    if answer is not None and 'to go ahead' in b: send(answer); b+=until('READY> ')\n    print('\\n$',c,'' if answer is None else f'[typed \"{answer}\"]'); print(re.sub(r'\\x1b\\[[0-9;?]*[a-zA-Z]','',b).replace('READY> ','').strip()[:2600]); return b\ngo(cmds[1],''); go(cmds[1],'production'); go(cmds[2],''); go(cmds[2],'production'); go(cmds[3])\nimport shutil\ndef q(s,u=url):\n    r=subprocess.run(['node','-e',\"const pg=require('pg');(async()=>{const c=new pg.Client(process.env.U);await c.connect();const r=await c.query(process.env.Q);console.log(JSON.stringify([].concat(r).at(-1).rows));await c.end()})().catch(e=>{console.log('ERR',e.message)})\"],cwd=R,env={**os.environ,'U':u,'Q':s},capture_output=True,text=True); return r.stdout.strip()\nprint('\\nconsole reset (simulated):',q(\"alter role app_reader password 'ReaderSecret99'\"))\nsite=subprocess.Popen(['node','node_modules/next/dist/bin/next','start','-p','3112','-H','127.0.0.1'],cwd=R,env={**os.environ,'DATABASE_URL':url.replace('neondb_owner:OwnerSecret99','app_reader:ReaderSecret99')},stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)\ntime.sleep(4); print('site finds',len(json.load(urllib.request.urlopen('http://127.0.0.1:3112/api/search?q=manthan+logistics'))['results']))\nb=go(cmds[3]); site.terminate(); site.wait()\nsend('exit'); time.sleep(1)\nprint('\\nundo:',q(sql),'| left:',q(\"select (select count(*) from pg_tables where schemaname='public') as tables, (select count(*) from pg_roles where rolname='app_reader') as role, (select count(*) from pg_extension where extname='fuzzystrmatch') as extension\"))\nuntil('zzz',t=1)\ngo2=subprocess.run(['true'])\nprint('address or password in the terminal output:',any(x in log for x in ('OwnerSecret99','ReaderSecret99')),'| in shell history:', 'OwnerSecret99' in open(hist).read(), '| history has',len(open(hist).read().split('\\n'))-1,'lines')\ndb.terminate(); db.wait(20); os.remove(f); os.remove(hist)\nE\nls .next/BUILD_ID >/dev/null 2>&1 || npm run -s build >/dev/null 2>&1; timeout 110 python3 $S/rehearse.py; sleep 1; pgrep -af \"company-search-|next start\" | cut -c1-90"
+}
+``````
+
+_Tool output: 18173 characters, not included._
+
+**Tool call: Bash**
+
+``````json
+{
+  "command": "cd /home/rajarshi-verma/Desktop/filesure; S=/tmp/claude-1000/s/426679211475/scratchpad; P=$(ps -o ppid= -p 344989 | tr -d ' '); ps -o args= -p \"$P\" | grep -q rehearse.ts && kill -TERM \"$P\"; sleep 3\nsed -i \"s/^until('zzz',t=1)\\$//; s/strip()\\[:2600\\]/strip()[-330:]/\" $S/rehearse.py\ntimeout 110 python3 $S/rehearse.py; sleep 1; pgrep -af \"bin/postgres -D /tmp/company-search-\" | cut -c1-60; ls -d /tmp/company-search-* 2>/dev/null; git status --short | grep -vE \"^A  |ai-chats\""
+}
+``````
+
+_Tool output: 6134 characters, not included._
+
+**Tool call: Bash**
+
+``````json
+{
+  "command": "cd /home/rajarshi-verma/Desktop/filesure; git diff scripts/temporary-db.ts; ls -la --time-style=full-iso scripts/temporary-db.ts /tmp | grep -E \"temporary-db|company-search\"; ls /tmp/company-search-1Y8jfl /tmp/company-search-2cdbf2 | head; date; git log --oneline | head -3"
+}
+``````
+
+_Tool output: 2241 characters, not included._
+
+## Claude (2026-12-27 20:16 UTC)
+
+That's a sensible fix by a teammate for how the test database shuts down, probably the lead's for GitHub's checks. My tests and rehearsal passed with it, so I'll leave it alone. Reporting item 1 now.
+
+**Tool call: SendMessage**
+
+``````json
+{
+  "to": "main",
+  "summary": "Production steps ready; needs user's approval to run",
+  "message": "Item 1 is ready: docs/production-setup.md. Nothing was changed on Neon or Vercel. I rehearsed the guide's own commands in a real terminal on a temporary local database, as a non-superuser named neondb_owner: cancel, then confirm, for migrate and import; check; the site on the read-only address; undo. No address or password appeared on screen or in the shell history. 37 of 37 tests and the type check pass, with the change to scripts/temporary-db.ts that is in the working copy. I did not make that change; I assume it is yours.\n\nIMPORTANT: the guide needs my uncommitted change to db/migrations/0002. The committed version cannot be used for step 5.\n\nWHAT REMAINS\n1. Migrate, import and check production, with the owner address typed into a hidden prompt.\n2. In the Neon console, reset app_reader's password.\n3. Copy its pooled address into Vercel as DATABASE_URL, Production only, and redeploy.\n\nYOUR QUESTIONS\n- Does migrate work as neondb_owner? Yes on development, which is a copy of production, with the committed 0002. The new 0002 is tested locally only.\n- Can the console reset a password for a role made in SQL? Only if the role already has one, and the committed migration gives it none. Neon also rejects psql's \\password, and its SQL Editor keeps a history of statements. So 0002 now creates the role with a random password nobody sees, and the user replaces it in the console. The real password is never in SQL, a file or a terminal.\n- Is production's neondb_owner password shared? Not with development: I reset it there and compared. I cannot see what Vercel holds. If Neon's Vercel integration was used, it may already have added a DATABASE_URL with the owner role, so the guide says to stop if one exists. Do you know which way the user connected them?\n- How to confirm read-only access? `check` now reports whether app_reader can read every table and change none, and which roles are connected. After a search on the live site it must list app_reader.\n- Undo: a table in the guide covers every step. The SQL was rehearsed and left no tables, role or extension.\n\nSCRIPT CHANGES (small, uncommitted, for the user's approval)\n- 0002: the random first password, plus a fix to its undo part. The old undo fails for anyone who is not a superuser (\"permission denied to drop objects\"), so it would have failed on Neon. A new test covers this.\n  This edits a migration that development already has. I chose that over a new 0003 because 0003 would replace development's working password. Development will not run it again and needs nothing.\n- db.ts and dataset-check.ts: the read-only report in `check`, and only the start of the host name is printed.\n\nNOT PROVEN\n- Neon accepting the random password. It is 76 characters, well above their documented minimum. If Neon refuses it, the migration should stop with nothing applied. A rehearsal on a temporary Neon branch would prove it, but that needs the user's approval.\n- The Neon and Vercel website steps come from their docs; I have not clicked through them.\n\nOne thing for you to judge: my exported chat contains development's host name, printed by the old db.ts. It is not a password, but you may want to mention it to the user.\n\nStarting on the Playwright tests now.",
+  "type": "message",
+  "recipient": "main",
+  "recipient_kind": "main",
+  "content": "Item 1 is ready: docs/production-setup.md. Nothin…"
+}
+``````
+
+**Tool call: Bash**
+
+``````json
+{
+  "command": "cd /home/rajarshi-verma/Desktop/filesure; cat docs/wireframes-v2.md; grep -nE \"28 Dec|wording|screen reader|sticky|hidden by\" task.md | cut -c1-600; cat .github/workflows/checks.yml"
+}
+``````
+
+**Tool call: mcp__context7__resolve-library-id**
+
+``````json
+{
+  "libraryName": "Playwright",
+  "query": "playwright test config webServer projects viewport"
+}
+``````
+
+_Tool output: 118 characters, not included._
+
+_Tool output: 2296 characters, not included._
+
+_Tool output: 1695 characters, not included._
+
+## Claude (2026-12-27 20:17 UTC)
+
+Now the tests. I'll read the full wireframe text and task notes, the designer's code so far, and Playwright's current docs.
+
+**Tool call: Bash**
+
+``````json
+{
+  "command": "cd /home/rajarshi-verma/Desktop/filesure; sed -n 60,260p docs/wireframes-v2.md | cut -c1-900"
+}
+``````
+
+**Tool call: Bash**
+
+``````json
+{
+  "command": "cd /home/rajarshi-verma/Desktop/filesure; sed -n 260,520p docs/wireframes-v2.md | cut -c1-900; grep -nE \"previous name|hidden by|No match found|Show N|disabled|320|768\" task.md | cut -c1-700"
+}
+``````
+
+**Tool call: Bash**
+
+``````json
+{
+  "command": "cd /home/rajarshi-verma/Desktop/filesure; cat .github/workflows/checks.yml; ls app app/*; cat app/page.tsx app/CompanyRow.tsx app/Filters.tsx app/SearchBox.tsx app/format.ts app/links.ts app/Navigation.tsx 2>/dev/null; ls ~/.cache/ms-playwright 2>/dev/null; which google-chrome"
+}
+``````
+
+**Tool call: mcp__context7__query-docs**
+
+``````json
+{
+  "libraryId": "/websites/playwright_dev",
+  "query": "playwright.config webServer command url env reuseExistingServer multiple web servers gracefulShutdown globalSetup; testDir; use baseURL"
+}
+``````
+
+_Tool output: 12931 characters, not included._
+
+_Tool output: 17199 characters, not included._
+
+_Tool output: 16823 characters, not included._
+
+_Tool output: 6126 characters, not included._
+
+## Message from another agent (2026-12-27 20:16 UTC)
+
+This session is being continued from a previous conversation that ran out of context. The summary below covers the earlier portion of the conversation.
+
+<system-reminder>
+<tools-used-before-summary>Agent, Bash, Read, SendMessage, TaskStop, ToolSearch, mcp__Neon__get_doc, mcp__Neon__search_docs, mcp__context7__query-docs, mcp__context7__resolve-library-id</tools-used-before-summary>
+</system-reminder>
+Summary:
+## 1. Primary Request and Intent
+
+I am **`search-engineer`**, a teammate agent (lead = `main`/team-lead; `designer` is the other active teammate; after a restart the designer answers to the address **`adesigner-1631917ec3aad538`**) on the FileSure take-home in `/home/rajarshi-verma/Desktop/filesure` (company search over 600 made-up Indian companies; deadline **Monday 28 Dec 2026, 11:59 pm IST**; it is now 28 Dec, ~01:45 IST). The user ("Rishi" in git; use they/them) reads my plain-text final message; other agents only see `SendMessage`. The lead's chat transcript is `~/.claude/projects/-home-rajarshi-verma-Desktop-filesure/14057ee0-3be1-4db4-ae37-43fcc88777d2.jsonl` (typed user messages have `origin.kind == "human"`); I check it there to verify the user's own words before sensitive actions.
+
+**Current task (from the lead, 28 Dec), two items in this order, "Report item 1 as soon as it is ready, without waiting for item 2":**
+
+1. **Production setup doc**: "work out exactly what remains, and change nothing in production. Write short steps the user can follow in `docs/production-setup.md`: run the migrations, import the 600 companies, run the checks, give app_reader a password, and put the pooled app_reader address in Vercel as DATABASE_URL for Production, then redeploy. The user enters every credential personally. No step may print an address or password, put one in shell history, or need one pasted into chat. Check each step against the current scripts (scripts/target.ts, db.ts, migrate, import, check) and current Neon and Vercel docs, and rehearse the same commands against a temporary local database, not Neon." Questions to answer: (a) does migrate also work for the role creation on production as neondb_owner; (b) can the Neon console reset the password of a role made in SQL, or is another way needed; (c) does production share neondb_owner's password with anything we use; (d) what to run to confirm the site only has read access; (e) how to undo each step. "If a small script change would make it safer, propose it. Running it needs the user's separate approval."
+
+2. **Playwright tests for the real app**: add `@playwright/test` (check current docs) and a small set in `test/e2e`, run with `npm run test:e2e` against a production build on a temporary local database. Widths 320, 390, 768, 1024, 1440. Cover: no sideways scrolling and nothing cut off with the longest names, full numbers and "Under Liquidation"; keyboard only from search to a company and back; long searches (over 200 characters and over 20 words); filters, including the phone sheet's "Show N companies" matching what is then shown, zero choices disabled, a selected filter always clearable; previous-name matches; close, exact and no-match company numbers; loading; database unavailable. Test through roles and visible text, not CSS classes. Write them from `docs/wireframes-v2.md` and the wording changes in `task.md` now, adjust when the designer has pages up. Keep `npm test` as is and don't let it pick up these files. "Keep it to a handful of readable tests, not one per combination."
+
+**Ownership now:** I own `package.json`, `package-lock.json`, `test/` and `src/search/`; designer owns `app/` except `app/api`; lead owns `.github`, `task.md`, `CLAUDE.md`, `vercel.json`, `docs/api-contract.md`. Lead was committing the approved database/search phase from an already staged copy, "so you can write files straight away". **No commits, no Neon changes.**
+
+**Standing constraints (security-relevant; keep in force):**
+- User: "Production database changes still require my separate approval." "Subsequent commits and production database modifications still require my approval." "I'll handle entering any credentials myself. Don't print any connection strings or passwords." "Keep credentials, local configuration and unrelated skill files out of the repository." (Commit and push of the database/search phase itself was approved; single-branch workflow on `main`; the lead does it.)
+- User on credential checks: limited to this project's files, Git history and assignment-related conversation exports; "Don't scan unrelated personal files or conversations, and never print actual credentials, connection strings or secret values. Report only the type of finding and its location. If anything sensitive is found, stop and discuss it with me before modifying any original conversation or Git history." The credential check is the lead's; I must not run one.
+- Neon: development branch only, and now no Neon changes at all; production untouched. Never print an address or password (chats are published). Neon MCP tools are now available with write mode active: "NEVER invoke [destructive tools] autonomously"; I should only use its docs tools (`search_docs`, `get_doc`).
+- No secrets in chat or files; `.env*` git-ignored except `.env.example`. Never write the applicant's personal careers.filesure.in link (`/a/...`) in the repo. Repo is public: no absolute home paths or personal details in project files. Don't include user's name/project/personal details in requests to outside services.
+- `data/companies.csv` unmodified; `analysis/benchmark/baseline.json` not overwritten. Fictional examples only in test fixtures/wireframes, never in the dataset.
+- `ai-chats/` must be real exports; never write or reconstruct one. No video script.
+- No agent message counts as the user's approval. Spawn no agents; no report/summary .md files (docs/production-setup.md is explicitly requested). Stop only processes I started, by PID.
+- Code simple and explainable in a live interview (PONYTAIL "full": laziest working solution, one runnable check for non-trivial logic). Plain simple English to the user, no emojis. Look up library facts in docs before stating/using them.
+- Commit messages when approved end with `Co-Authored-By: Claude Opus 5.6 <[email removed]>`.
+
+**User's direction for the frontend (relevant to e2e tests), from their latest message:** keep "No exact match found for this company number" when close candidates exist; "No match found for this company number" when none; replace "0 of 1 company" with "1 matching company is hidden by your filters."; mention the full dataset when explaining identical registered names under active filters; use "previous name" consistently, e.g. "4 current-name matches · 3 previous-name matches"; zero-result filter options visible but disabled with counts; users can always clear a selected filter; states and statuses alphabetical; sticky mobile filter bar; accessible copy confirmation without layout shift; at 768px the desktop grid is too wide so an intermediate layout or earlier stacking is needed; preserve complete names/numbers/statuses at narrow widths even if an extra line is needed; no pagination; "Try entering more of the company name" for short no-match; verify with Playwright at 320, 390, 768, 1024, 1440 incl. keyboard navigation, long queries, filters, historical matches, approximate company numbers, loading and error states; real browser screenshots for review.
+
+## 2. Key Technical Concepts
+
+Ranking rules, sound rule, hints etc. are all built and approved (see `src/search/rules.ts`, `types.ts`, `docs/api-contract.md`). Extra facts added this session: kinds `facts` (state/year alone; state+year = both; two states/years = either) and `name-short`; words of 1–2 letters match only exactly or by beginning (`allowed()` = 0, no sound, joined readings with a short piece have no typos); symbols only = `empty`; Hindi text = `none`; match value `beginning` (nothing misspelt but at least one typed word is only the start of a name word; mixed searches report `spelling`, `readAs` lists only real corrections); `group` is null exactly when `groups` is empty; `counts` is a `{state,status,count}[]` table before filters, added up by `countFor`/`choices` in `src/search/filters.ts`.
+
+**Neon docs facts found for item 1 (docs/manage/roles, updated 2026-12-22):**
+- A role created in SQL without a password (our `app_reader`) **cannot** be reset from Console/CLI/API: `cannot update password for role without password`. First set a (temporary) password with SQL `ALTER ROLE ... WITH PASSWORD`, then Console/CLI/API reset works and generates the real password that never appears in SQL.
+- Passwords must be plain text; psql's `\password` (client-side hash) fails with "Neon only supports being given plaintext passwords". Min 60 bits entropy.
+- A password set in SQL is stored in `pg_stat_statements` and in the SQL Editor's query history (history kept per project). `log_statement` defaults to none. Any neon_superuser can run `SELECT pg_stat_statements_reset();`.
+- So the recommended pattern: throwaway password via a script/psql (not the SQL Editor), then Console → branch → Postgres database → Roles → role menu → **Reset password**; the pooled connection string is then copied from the **Connect** dialog (select branch production, role app_reader, pooled). A reset keeps other attributes and grants; password changes apply via `apply_config` (wait before testing; `28P01` until then). Existing open sessions stay connected until compute restart.
+- PG16+: creator gets ADMIN but not INHERIT/SET on roles created in SQL; **`DROP OWNED BY app_reader` as neondb_owner needs `GRANT app_reader TO neondb_owner WITH INHERIT TRUE, SET TRUE` first**, so the Down section of `0002_read_only_role.sql` (`drop owned by app_reader; drop role app_reader;`) would probably fail on Neon as written (my local tests use a superuser). Must run DROP ROLE as the role that created it.
+- Child branches copy the parent's roles and passwords unless the parent is protected (paid plan); so future branches made from production inherit production passwords; resetting development from its parent would restore production's password there.
+- Undo: Free plan history window 6 h; `neon branches restore production ^self@<timestamp> --preserve-under-name ...` / Console instant restore for root branches.
+- The Neon–Vercel integration, if installed, sets `DATABASE_URL` and `DATABASE_URL_UNPOOLED` automatically (as the owner role) for Production and Development: the steps must have the user check for these in Vercel and replace them.
+**Vercel docs facts:** Project → Settings/sidebar → Environment Variables: name, value, choose environment (Production), Save, then **redeploy** (changes apply only to new deployments); Production variables default to type "Secret"/sensitive in the CLI (`vercel env add DATABASE_URL --environment production` prompts); `echo` piping leaves the value in history. Vercel CLI is not installed here.
+
+**Answers already known:** (a) migrate including role creation and fuzzystrmatch worked as `neondb_owner` on the development branch, a copy of production, so it should work on production; (c) `neondb_owner`'s password: the development branch started with the same one, was reset on 27 Dec, verified different; production password unchanged; `.env.local` holds only development addresses.
+
+## 3. Files and Code Sections
+
+All in `/home/rajarshi-verma/Desktop/filesure` (staged by the lead for the approved commit; HEAD was still `0d03427` at last check):
+- `src/search/`: `rules.ts`, `candidates.ts`, `search.ts` (exports `search`, `companyPage(db, number)`, `MAX_QUERY`, `MAX_WORD`), `types.ts`, `filters.ts` (`passes`, `countFor`, `choices`), `db.ts` (lead added `attachDatabasePool` from `@vercel/functions`).
+- `app/api/search/route.ts` (lead's; returns search JSON, 503 on error), `app/layout.tsx`, `app/page.tsx` (placeholder; designer now building real UI).
+- `scripts/`: `db.ts` (commands `local|migrate|import|check`, `--production`, `--allow-removals`; loads `.env.local`; prints `PRODUCTION: <host>` or `development: <host>`; `confirmed()` needs a TTY and the typed word `production`), `target.ts` (`DEVELOPMENT_DIRECT_URL` default, `PRODUCTION_DIRECT_URL` with `--production`; refuses `-pooler` addresses and identical hosts), `migrate.ts`, `import.ts` (exports `STATUSES`), `dataset-check.ts`, `temporary-db.ts` (`temporaryDatabase({load})` → `{ownerUrl, appUrl, stop}`; embedded PostgreSQL 18, random port; owner is a superuser named `owner`).
+- `db/migrations/0001_tables.sql` (status check constraint restored: Active, Amalgamated, Strike Off, Under Liquidation; index `company_name`), `0002_read_only_role.sql` (creates `app_reader` login without password, grants SELECT, `statement_timeout='3s'`; Down as quoted above).
+- `test/search.test.ts`, `test/import.test.ts`, `test/benchmark.ts`; `analysis/benchmark/latency.ts` (approved by user); `package.json` scripts: dev, build, start, typecheck, test (`node --import tsx --test test/*.test.ts`, so `test/e2e/*.spec.ts` is not matched), benchmark, local, migrate, import, check; deps next ^16.5.3, react 19, pg, @vercel/functions; dev deps tsx, typescript 7, embedded-postgres, node-pg-migrate, etc.
+- `.env.local` (mode 600, git-ignored): `DEVELOPMENT_DIRECT_URL`, `DATABASE_URL` for the Neon development branch.
+- Not in repo/untracked: `.claude/`, `skills-lock.json` (not mine).
+- Scratchpad `/tmp/claude-1000/s/426679211475/scratchpad`: helper scripts (neon.py, remote.ts, size.ts, order.ts, net.mjs…), logs.
+
+## 4. Errors and fixes
+- `kaveriya agro` looped forever (suggestions searching themselves) → `find()` returns `tryQueries`, `search()` runs them.
+- Node 22 here is built without TypeScript → `tsx` added (lead agreed to keep).
+- Temporary DB folder left after Ctrl+C → database folder is now the temp folder itself.
+- Missing groups/per-result reasons in first report → added; `-0` in `fits` fixed with `Math.abs`.
+- `in` named only Infra → top-level `readAs` lists only corrections all best results share; short words dropped from suggestions.
+- User rejected one tool call (it contained code edits plus Neon timing and a password scan); its two edits (parallel/skipped repeat searches in search.ts; README note) had already been written; the user has since **approved** both, plus latency.ts.
+- Neon timing attempts failed twice due to this computer's bad internet; waited until steady and reran; used ~6 min of Neon vs a 5-min limit (disclosed).
+- `DATABASE_URL_UNPOOLED` naming was reverted to `DEVELOPMENT_DIRECT_URL`/`PRODUCTION_DIRECT_URL`.
+- The development host name was printed by `migrate`/`import` output in my chat (not a credential, but an address). I have not told the lead yet; should mention it, and propose that `db.ts` stop printing the full host.
+
+## 5. Problem Solving / checks run and results
+- Last full run: typecheck clean, 36/36 tests pass, benchmark 19,350 searches with only the known difference (`lakshadweep healthcare`); 61 hand cases match except `2012` (deliberately changed to list companies). 7,654-search before/after comparison for the `beginning` change: 0 differences in companies/order/groups/counts.
+- Index evidence: 70-company search 0.4 ms with `company_name` index vs 2.5 ms without.
+- Largest answers: `t` 141 companies/63 KB (6.4 KB gzip), `ch` 90, `chemicals` 70, all ten states 600/214 KB; no pagination still fine for 600, not for a million (estimate).
+- No two company numbers in the data are closer than 5 mistakes, so no real "equally close" example exists; tested with invented companies.
+- Neon development: branch `development` created from `production`, migrated, imported (600 added, then 0 changes), checks pass, app_reader via pooler read-only (writes refused; `create temp table` is allowed), 3 s limit works through the pooler. Timing p50/p95 over 180 searches: database execution 0.4/2.0 ms, search() 311/913 ms, HTTP 318/1114 ms from this computer; round trip 117/242 ms; new connection ~1,018 ms; wake from sleep ~2.15–2.2 s (2 samples).
+- `next build` works; local servers I started are stopped.
+
+## 6. All user messages (from the user, in order)
+1. (direct, via teammate_id="user") Agreed decision 1 (exact previous-name beats similar current; if both exact, current first, historical clearly indicated); asked how experiments were run and for reasoning on remaining decisions.
+2. Direct: agreed 2 and 3; India as meaningful token with smaller penalty; questioned ph/f overfitting; agreed 6; wording "No exact match found for this company number"; preserve scripts, reproducible benchmark, retain baseline; "No production implementation yet."
+3. "Yes, I'm comfortable with all three decisions"… review schema etc. before any database changes; frontend on hold until Figma approved.
+4. On the database proposal: scaling without pg_trgm; later million-row benchmark; query limits, timeouts, concurrent import protection; "Let's also retain the separation between temporary, development and production databases. Production changes will require my explicit approval."
+5. Proceed on temporary local PostgreSQL; keep dataset-specific validation separate; show schema, indexes, validation, comparison; "Wait for my approval before touching Neon or committing this phase."
+6. (typed in lead's chat, 27 Dec 16:51 IST) Coordinate an API contract; proportionate; "Production changes and commits still require my approval."
+7. (17:09 IST) Neon and Vercel set up; happy with standalone state/year; conflicting hints equal if each result explains; 1–2 letters exact/prefix only, "Try entering more of the company name"; index fine if it supports real queries; prefers database-level status validation; proceed with Next.js foundation, GitHub checks and Neon development; "Keep production untouched"; show summary before committing.
+8. (17:20 IST) Approved wireframe behaviour proposals and contract architecture; asked for group-index consistency, facts types, filter-count docs/"Show N companies" without frontend search logic, result-size check; current/previous-name wording; explicit exact-number matches; copy confirmation.
+9. (17:32 IST) "Push directly to main branch no issue"; zero options visible but disabled, selected always clearable; "previous name"; fictional examples only in wireframes/tests; accessible copy confirmation; `ma`→Manthan is a prefix match; explain rejected command; credential check limits (quoted above); bounded read-only Neon development performance test; "Keep production untouched and wait for my approval before committing."; "We can have a push once ready".
+10. (rejected one of my tool calls without giving a reason.)
+11. (28 Dec 01:41 IST, latest) Approved the database/search phase commit including the two edits, latency.ts, GitHub checks, chat exports; push to main; verify Vercel build and public URL; missing production DB config must not fail the build; distinguish implementation consistency from search accuracy in docs; revisit no-match latency after deployment; approved layout direction for four core screens and frontend implementation; responsive issue at 768px; wording changes; Playwright verification at five widths; screenshots; "In parallel, let me know exactly what remains to initialise the Neon production database and configure the correct read-only DATABASE_URL in Vercel. I'll handle entering any credentials myself. Don't print any connection strings or passwords."; "Subsequent commits and production database modifications still require my approval."; priority is a working public deployment with time left for review, testing, docs, exports and video.
+
+## 7. Pending Tasks
+1. Item 1: `docs/production-setup.md` + answers + any proposed script change + local rehearsal; report to lead immediately.
+2. Item 2: Playwright e2e tests (`test/e2e`, `npm run test:e2e`).
+3. Later (after live app): revisit no-match latency/round trips; million-row benchmark (vocabulary matching, candidate retrieval, data transfer, ranking measured separately; explain the missed 0.5%).
+
+## 8. Current Work
+I was researching item 1; nothing has been written yet. All doc questions are answered (see section 2). **Design in mind:**
+- Steps run by the user in their own terminal (not via Claude Code's `!`, which would go into the chat). Enter the production owner's direct address with `read -rs PRODUCTION_DIRECT_URL && export PRODUCTION_DIRECT_URL` (hidden, not in history), run `npm run migrate -- --production`, `npm run import -- --production` (each asks to type `production`; import also runs the checks), `npm run check -- --production`, then `unset`/close the terminal.
+- app_reader password: a small proposed script command (e.g. `npm run reader -- --production`) that confirms, sets a random throwaway password on `app_reader` and never prints it, then the user uses Console → Roles → app_reader → Reset password and copies the pooled app_reader string from Connect directly into Vercel (Production only, DATABASE_URL). Avoid the SQL Editor for passwords. Mark this script change as a proposal; label it uncommitted.
+- Check that Neon's console string (`sslmode=require&channel_binding=require`) works with `pg` (I previously replaced the query with `sslmode=verify-full`).
+- Propose `db.ts` not printing the full host (e.g. masked).
+- Rehearse locally with a realistic non-superuser owner: create a `neondb_owner`-like role (CREATEROLE, CREATEDB, not superuser) owning the database in the embedded PostgreSQL 18, run migrate/import/check with `--production` (needs a TTY, e.g. Python pty or `script`), the password step, and every undo step; verify whether the 0002 Down (`drop owned by`) fails and fix it (e.g. `grant app_reader to current_user with inherit true` first, or explicit revokes then `drop role`), and rehearse undo SQL including `pgmigrations`.
+- Confirm read-only on the live site: after a search on the site, as owner run `select distinct usename from pg_stat_activity where datname = current_database()` in the SQL Editor (should show app_reader for the site), plus privilege checks (`has_table_privilege`), and check that no integration-made `DATABASE_URL`/`DATABASE_URL_UNPOOLED` with the owner role exists in Vercel.
+- Undo per step: migrate/import (SQL or instant restore within 6 h; harmless until DATABASE_URL is set), password (reset again / NOLOGIN), Vercel (remove variable or previous value, then redeploy/instant rollback).
+- Note in the doc: create future branches from development or reset passwords, since children of production copy its passwords.
+
+## 9. Optional Next Step
+Write the small proposed script change and `docs/production-setup.md`, rehearse all commands and undo steps on a temporary local database with a non-superuser owner, then send the lead the item 1 report (answers a–e, proposed script changes, rehearsal results, and that the development host name appears in my chat log), and then start item 2. This follows directly from the lead's latest message: "Write short steps the user can follow in docs/production-setup.md… rehearse the same commands against a temporary local database, not Neon… No commits, no Neon changes. Report item 1 as soon as it is ready, without waiting for item 2", and from the user's: "let me know exactly what remains to initialise the Neon production database and configure the correct read-only DATABASE_URL in Vercel. I'll handle entering any credentials myself. Don't print any connection strings or passwords."
+
+If you need specific details from before compaction (like exact code snippets, error messages, or content you generated), read the full transcript at: /home/rajarshi-verma/.claude/projects/-home-rajarshi-verma-Desktop-filesure/14057ee0-3be1-4db4-ae37-43fcc88777d2/subagents/agent-asearch-engineer-a0f48a6e956700a0.jsonl
+Continue the conversation from where it left off without asking the user any further questions. Resume directly — do not acknowledge the summary, do not recap what was happening, do not preface with "I'll continue" or similar. Pick up the last task as if the break never happened.
+
+The messages after this summary are the most recent messages from before compaction, kept verbatim. The summary was written without seeing them, so something it says has not happened yet may already have happened in them.
+
+## Claude (2026-12-27 20:17 UTC)
+
+Next I'll read the designer's remaining pages, so the tests match the real wording.
+
+**Tool call: Bash**
+
+``````json
+{
+  "command": "cd /home/rajarshi-verma/Desktop/filesure; for f in app/Results.tsx app/words.ts app/MoreWords.tsx app/Header.tsx app/CopyButton.tsx app/error.tsx app/not-found.tsx app/layout.tsx app/company/*/*; do echo \"=== $f\"; cat \"$f\"; done"
+}
+``````
+
+**Tool call: Bash**
+
+``````json
+{
+  "command": "cd /home/rajarshi-verma/Desktop/filesure; cat package.json tsconfig.json .gitignore next.config.* scripts/temporary-db.ts src/search/db.ts; git status --short; npm view @playwright/test version; ls ~/.cache/ms-playwright; sed -n '/local/,/^}/p' scripts/db.ts | head -60"
+}
+``````
+
+**Tool call: mcp__context7__query-docs**
+
+``````json
+{
+  "libraryId": "/websites/playwright_dev",
+  "query": "globalSetup returning teardown function and passing data via process.env to tests; projects with different viewport; testMatch grep per project"
+}
+``````
+
+_Tool output: 20308 characters, not included._
+
+_Tool output: 9697 characters, not included._
+
+_Tool output: 2899 characters, not included._
+
+**Tool call: Bash**
+
+``````json
+{
+  "command": "cd /home/rajarshi-verma/Desktop/filesure; npm install -D @playwright/test 2>&1 | tail -4; npx playwright install --dry-run chromium 2>&1 | grep -iE \"install location|playwright\" ; git diff --stat package.json package-lock.json; ls app; sed -n 20,60p docs/wireframes-v2.md\npython3 - <<'E'\nimport csv\nr=list(csv.DictReader(open('data/companies.csv')))\nprint(r[0].keys())\nn=[k for k in r[0] if 'name' in k][0]\nprint(sorted({x[n] for x in r},key=len)[-4:])\nfor x in sorted(r,key=lambda x:-len(x[n]))[:8]: print(list(x.values()))\nE\ngrep -n \"from company\\|from word\\|from search_name\\|from old_name\\|join \" src/search/candidates.ts"
+}
+``````
+
+_Tool output: 7107 characters, not included._
+
+## Claude (2026-12-27 20:18 UTC)
+
+Playwright 1.66.1 needs a newer browser than the ones on this machine. I'll download only its small headless one and write the tests meanwhile.
+
+**Tool call: Bash**
+
+``````json
+{
+  "command": "cd /home/rajarshi-verma/Desktop/filesure; npx playwright install --only-shell chromium 2>&1 | grep -vE \"^\\|\" | tail -8",
+  "description": "Download the headless browser for Playwright",
+  "run_in_background": true
+}
+``````
+
+**Tool call: Bash**
+
+``````json
+{
+  "command": "cd /home/rajarshi-verma/Desktop/filesure; mkdir -p test/e2e\ncat > test/e2e/playwright.config.ts <<'E'\nimport { defineConfig } from '@playwright/test'\n\nexport default defineConfig({\n  globalSetup: './servers.ts',\n  outputDir: '../../node_modules/.cache/e2e', // what a failed test leaves behind, out of Git's sight\n  forbidOnly: !!process.env.CI,\n  use: { baseURL: 'http://127.0.0.1:3210', trace: 'retain-on-failure', viewport: { width: 1280, height: 800 } },\n})\nE\ncat > test/e2e/servers.ts <<'E'\n// Before the tests: the built app twice, once on a temporary database and once with no database to reach.\n// DATABASE_URL is always set here, so .env.local is never used and Neon is never touched.\nimport { type ChildProcess, spawn } from 'node:child_process'\nimport { once } from 'node:events'\nimport { temporaryDatabase } from '../../scripts/temporary-db.ts'\n\nexport const NO_DATABASE = 'http://127.0.0.1:3211'\n\nasync function start(port: number, databaseUrl: string) {\n  const app = spawn(process.execPath, ['node_modules/next/dist/bin/next', 'start', '-H', '127.0.0.1', '-p', `${port}`], {\n    env: { ...process.env, DATABASE_URL: databaseUrl }, stdio: ['ignore', 'pipe', 'ignore'],\n  })\n  await new Promise<void>((ready, failed) => {\n    app.stdout.on('data', (text) => `${text}`.includes('Ready') && ready())\n    app.once('exit', () => failed(new Error(`The app did not start on port ${port}. Is there a build, and is the port free?`)))\n  })\n  return app\n}\n\nexport default async function servers() {\n  const db = await temporaryDatabase()\n  const apps: ChildProcess[] = []\n  const stop = async () => {\n    for (const app of apps) if (app.kill()) await once(app, 'exit')\n    await db.stop()\n  }\n  try {\n    apps.push(await start(3210, db.appUrl))\n    apps.push(await start(3211, 'postgres://nobody@127.0.0.1:1/none'))\n  } catch (e) {\n    await stop()\n    throw e\n  }\n  process.env.OWNER_URL = db.ownerUrl // for the loading test\n  return stop\n}\nE\ncat > test/e2e/app.spec.ts <<'E'\nimport { expect, type Locator, type Page, test } from '@playwright/test'\nimport pg from 'pg'\nimport { NO_DATABASE } from './servers.ts'\n\nconst PHONE = { width: 390, height: 844 }\nconst heading = (page: Page) => page.getByRole('heading', { level: 1 })\nconst searchBox = (page: Page) => page.getByRole('textbox', { name: 'Company name or number' })\nconst rows = (page: Page) => page.getByRole('main').getByRole('link', { name: /Company number/ })\n\n/** Runs in the browser: everything wider than its own box, or cut off below, unless it is meant to scroll. */\nconst cutOff = () => [...document.querySelectorAll<HTMLElement>('html, body *')].filter((e) => {\n  const { display, overflowX, overflowY } = getComputedStyle(e)\n  if (display === 'inline' || e.tagName === 'INPUT' || e.clientWidth <= 1) return false // 1 px: text only for screen readers\n  const wide = e.scrollWidth > e.clientWidth + 1 && !['auto', 'scroll'].includes(overflowX)\n  const tall = e.scrollHeight > e.clientHeight + 1 && ['hidden', 'clip'].includes(overflowY)\n  return wide || tall\n}).map((e) => `${e.tagName} \"${e.textContent?.slice(0, 60)}\"`)\n\nfor (const width of [320, 390, 768, 1024, 1440]) {\n  test(`nothing is cut off and nothing scrolls sideways at ${width} px`, async ({ page }) => {\n    await page.setViewportSize({ width, height: 800 })\n    for (const address of [\n      '/',\n      '/?q=kaveriya', // groups, every status, a previous name\n      '/?q=orchidale electricals', // the longest name\n      '/?q=harbourly electricals', // long previous names\n      '/?q=kaveriya&state=Delhi&status=Under Liquidation',\n      '/?q=U16488TG1997PTC100686', // two numbers to compare\n      `/?q=${'x'.repeat(200)}`, // one word that cannot wrap by itself\n      '/company/U16488TG1997PTC100685',\n      '/company/U24342WB1990PLC180556', // Under Liquidation\n    ]) {\n      await page.goto(address)\n      await expect(heading(page)).toBeVisible()\n      expect.soft(await page.evaluate(cutOff), address).toEqual([])\n    }\n  })\n}\n\ntest('keyboard only: search, open a company, go back to the results', async ({ page }) => {\n  const tabTo = async (target: Locator) => {\n    for (let i = 0; i < 30; i++) {\n      await page.keyboard.press('Tab')\n      if (await target.evaluate((e) => e === document.activeElement)) return\n    }\n    throw new Error(`30 presses of Tab did not reach ${target}`)\n  }\n  await page.goto('/')\n  await tabTo(searchBox(page))\n  await page.keyboard.type('manthan logistics 2012')\n  await page.keyboard.press('Enter')\n  await expect(heading(page)).toContainText('7 companies')\n  await expect(rows(page).first()).toContainText('U36240MH2012PTC125756')\n\n  await tabTo(rows(page).first())\n  await page.keyboard.press('Enter')\n  await expect(heading(page)).toHaveText('Manthan Logistics Private Limited')\n\n  await tabTo(page.getByRole('link', { name: 'Back to results for “manthan logistics 2012”' }))\n  await page.keyboard.press('Enter')\n  await expect(heading(page)).toContainText('7 companies')\n  await expect(searchBox(page)).toHaveValue('manthan logistics 2012')\n})\n\ntest('a search that is too long says so and keeps the text', async ({ page }) => {\n  for (const long of ['manthan '.repeat(21).trim(), 'x'.repeat(201)]) { // 21 words, then 201 characters\n    await page.goto('/')\n    await searchBox(page).fill(long)\n    await searchBox(page).press('Enter')\n    await expect(page.getByRole('main')).toContainText('Use a shorter search')\n    await expect(page.getByRole('main')).toContainText(/up to 20 words and 200 characters/i)\n    await expect(searchBox(page)).toHaveValue(long)\n  }\n})\n\ntest('filters on a laptop: a choice without results is disabled, a chosen one can always be cleared', async ({ page }) => {\n  await page.goto('/?q=kaveriya')\n  await page.getByLabel('State').selectOption({ label: 'Kerala (1)' })\n  await expect(heading(page)).toContainText('1 of 28 companies')\n  await expect(rows(page)).toHaveCount(1)\n  await expect(page.getByLabel('Status').getByRole('option', { name: 'Active (0)' })).toBeDisabled()\n  await page.getByRole('link', { name: 'Remove filter: Kerala' }).click()\n  await expect(rows(page)).toHaveCount(28)\n\n  await page.goto('/?q=jaldhara trading&state=Kerala') // its only match is in West Bengal\n  await expect(heading(page)).toHaveText('1 matching company is hidden by your filters')\n  await expect(page.getByLabel('State').getByRole('option', { name: 'Kerala (0)' })).toBeEnabled()\n  await page.getByRole('link', { name: 'Clear filters' }).click()\n  await expect(rows(page)).toHaveCount(1)\n})\n\ntest('filters on a phone: the sheet shows exactly as many companies as its button promises', async ({ page }) => {\n  await page.setViewportSize(PHONE)\n  await page.goto('/?q=kaveriya')\n  await page.getByRole('button', { name: 'Filters' }).click()\n  const sheet = page.getByRole('dialog', { name: 'Filters' })\n  await sheet.getByRole('radio', { name: 'Uttar Pradesh' }).check()\n  await expect(sheet.getByRole('radio', { name: 'Strike Off 0' })).toBeDisabled()\n  await sheet.getByRole('radio', { name: 'Active' }).check()\n  await sheet.getByRole('button', { name: 'Show 4 companies' }).click()\n  await expect(sheet).toBeHidden()\n  await expect(heading(page)).toContainText('4 of 28 companies')\n  await expect(rows(page)).toHaveCount(4)\n\n  await page.getByRole('button', { name: 'Filters (2)' }).click()\n  await sheet.getByRole('button', { name: 'Clear' }).click()\n  await sheet.getByRole('button', { name: 'Show 28 companies' }).click()\n  await expect(rows(page)).toHaveCount(28)\n})\n\ntest('a match on a previous name says so, after the companies that have the name today', async ({ page }) => {\n  await page.goto('/?q=harbourly electricals')\n  await expect(page.getByText('4 current-name matches · 3 previous-name matches')).toBeVisible()\n  await expect(rows(page)).toHaveCount(7)\n  await expect(rows(page).nth(3)).not.toContainText('previous name')\n  await expect(rows(page).nth(5)).toContainText('Manthan Logistics Private Limited')\n  await expect(rows(page).nth(5)).toContainText('Your search matches its previous name')\n  await expect(rows(page).nth(5)).toContainText('Harbourly Electricals Private Limited')\n})\n\ntest('company numbers: exact, close and unknown', async ({ page }) => {\n  await page.goto('/?q=U16488TG1997PTC100685')\n  await expect(page.getByRole('heading', { name: 'Exact company number match' })).toBeVisible()\n  await expect(rows(page)).toHaveCount(1)\n\n  await page.goto('/?q=U16488TG1997PTC100686')\n  await expect(heading(page)).toHaveText('No exact match found for this company number')\n  await expect(rows(page)).toHaveCount(1)\n  await expect(rows(page)).toContainText('U16488TG1997PTC100685')\n\n  await page.goto('/?q=U99999ZZ2099PTC999999')\n  await expect(heading(page)).toHaveText('No match found for this company number')\n  await expect(rows(page)).toHaveCount(0)\n})\n\ntest('a slow search shows that it is running, and keeps the old results until the new ones arrive', async ({ page }) => {\n  const owner = new pg.Client(process.env.OWNER_URL)\n  await owner.connect()\n  const hold = () => owner.query('begin; lock table company in access exclusive mode') // searches wait until \"rollback\"\n  try {\n    await hold()\n    await page.goto('/?q=manthan logistics', { waitUntil: 'commit' })\n    await expect(page.getByRole('main').getByText('Searching…')).toBeVisible()\n    await owner.query('rollback')\n    await expect(rows(page)).toHaveCount(7)\n\n    await hold()\n    await searchBox(page).fill('kaveriya')\n    await searchBox(page).press('Enter')\n    await expect(page.getByRole('button', { name: 'Searching…' })).toBeVisible()\n    await expect(rows(page)).toHaveCount(7)\n    await owner.query('rollback')\n    await expect(rows(page)).toHaveCount(28)\n  } finally { await owner.end() }\n})\n\ntest('without a database the page still opens, says what happened and keeps the search', async ({ page }) => {\n  await page.goto(`${NO_DATABASE}/?q=manthan logistics 2012`)\n  await expect(heading(page)).toHaveText('The search did not work')\n  await expect(searchBox(page)).toHaveValue('manthan logistics 2012')\n  await expect(page.getByRole('link', { name: 'Try again' })).toBeVisible()\n})\nE\npython3 - <<'E'\np='package.json';s=open(p).read()\na='    \"benchmark\":'\nassert a in s\nopen(p,'w').write(s.replace(a,'    \"test:e2e\": \"next build && playwright test -c test/e2e\",\\n'+a,1))\nE\nnpm run -s typecheck; ls app/*.css; npx playwright test -c test/e2e --list | tail -14",
+  "description": "Write the browser tests and add their npm script"
+}
+``````
+
+_Tool output: 578 characters, not included._
+
+_Tool output: 1594 characters, not included._
+
+## Claude (2026-12-27 20:18 UTC)
+
+The designer's styles have landed, so I can build. One cleanup first: the test file shouldn't load the database package just to get an address.
+
+**Tool call: Bash**
+
+``````json
+{
+  "command": "cd /home/rajarshi-verma/Desktop/filesure; python3 - <<'E'\np='test/e2e/servers.ts';s=open(p).read()\ns=s.replace(\"export const NO_DATABASE = 'http://127.0.0.1:3211'\\n\\n\",\"\")\ns=s.replace(\"  process.env.OWNER_URL = db.ownerUrl // for the loading test\\n\",\"  process.env.OWNER_URL = db.ownerUrl // the tests can read these two\\n  process.env.APP_WITHOUT_DATABASE = 'http://127.0.0.1:3211'\\n\")\nopen(p,'w').write(s)\np='test/e2e/app.spec.ts';s=open(p).read()\ns=s.replace(\"import { NO_DATABASE } from './servers.ts'\\n\",\"\").replace(\"${NO_DATABASE}\",\"${process.env.APP_WITHOUT_DATABASE}\")\nopen(p,'w').write(s)\nE\nfor i in $(seq 50); do ls -d ~/.cache/ms-playwright/chromium_headless_shell-1260/INSTALLATION_COMPLETE 2>/dev/null && break; sleep 2; done\nls -la --time-style=+%H:%M app | tail -n +2; date +%H:%M; timeout 100 npm run -s test:e2e 2>&1 | tail -150 | cut -c1-260",
+  "description": "Build the app and run the browser tests",
+  "timeout": 240000
+}
+``````
+
+_Tool output: 8798 characters, not included._
+
+## Text added by Claude Code (2026-12-27 20:18 UTC)
+
+<task-notification>
+<task-id>bjf2aqw2y</task-id>
+<tool-use-id>toolu_01Gq3hs3KLRkxiz3pUeftYSD</tool-use-id>
+<output-file>/tmp/claude-1000/-home-rajarshi-verma-Desktop-filesure/14057ee0-3be1-4db4-ae37-43fcc88777d2/tasks/bjf2aqw2y.output</output-file>
+<status>completed</status>
+<summary>Background command "Download the headless browser for Playwright" completed (exit code 0)</summary>
+</task-notification>
+
+## Claude (2026-12-27 20:19 UTC)
+
+11 of 13 pass on the designer's first version. The two phone widths fail on every page with a header. I need to know whether that is a real fault or my check being too strict.
+
+**Tool call: Bash**
+
+``````json
+{
+  "command": "cd /home/rajarshi-verma/Desktop/filesure; S=/tmp/claude-1000/s/426679211475/scratchpad; cat > $S/look.ts <<'E'\nimport { createRequire } from 'node:module'\nimport servers from '/home/rajarshi-verma/Desktop/filesure/test/e2e/servers.ts'\nconst { chromium } = createRequire('/home/rajarshi-verma/Desktop/filesure/package.json')('@playwright/test')\nasync function main() {\n  const stop = await servers(); const b = await chromium.launch(); \n  try { for (const w of [320, 390]) {\n    const p = await b.newPage({ viewport: { width: w, height: 800 } })\n    for (const a of ['/?q=harbourly electricals', '/?q=kaveriya&state=Delhi&status=Under Liquidation', '/company/U24342WB1990PLC180556']) {\n      await p.goto('http://127.0.0.1:3210' + a); await p.waitForSelector('h1')\n      console.log(w, a, await p.evaluate(() => { scrollTo(500, 0); return { sideways: scrollX, page: document.documentElement.scrollWidth, past: [...document.querySelectorAll('body *')].filter(e => e.getBoundingClientRect().right + scrollX > innerWidth + 1).map(e => `${e.tagName}.${e.className} ${Math.round(e.getBoundingClientRect().left + scrollX)}-${Math.round(e.getBoundingClientRect().right + scrollX)} \"${e.textContent?.slice(0, 40)}\"`) } }))\n      await p.evaluate(() => scrollTo(0, 0))\n      await p.screenshot({ path: `${process.argv[2]}/w${w}-${a.length}.png` })\n    } } } finally { await b.close(); await stop() }\n}\nmain()\nE\ntimeout 90 npx tsx $S/look.ts $S 2>&1 | grep -v SYNCHRONOUS; grep -n \"header\\|\\.bar\\|\\.hidden\\|dataset\\|@media\" app/styles.css | head -60"
+}
+``````
+
+_Tool output: 2886 characters, not included._
+
+**Tool call: Bash**
+
+``````json
+{
+  "command": "cd /home/rajarshi-verma/Desktop/filesure; S=/tmp/claude-1000/s/426679211475/scratchpad; grep -n \"search\" app/styles.css | head -30; sed -n 80,90p app/styles.css; sed -n 207,258p app/styles.css\nsed -i \"s#await p.goto('http://127.0.0.1:3210' + a); await p.waitForSelector('h1')#await p.goto('http://127.0.0.1:3210' + a); await p.waitForSelector('h1'); await p.addStyleTag({ content: '.search input { min-width: 0 }' })#; s#return { sideways#return { flagged: [...document.querySelectorAll('html, body *')].filter(e => { const s = getComputedStyle(e); return s.display !== 'inline' \\&\\& e.tagName !== 'INPUT' \\&\\& e.clientWidth > 1 \\&\\& e.scrollWidth > e.clientWidth + 1 \\&\\& !['auto','scroll'].includes(s.overflowX) }).map(e => e.tagName + '.' + e.className + ' ' + e.scrollWidth + '/' + e.clientWidth), sideways#\" $S/look.ts\ntimeout 90 npx tsx $S/look.ts $S 2>&1 | grep -v SYNCHRONOUS; ls $S/*.png"
+}
+``````
+
+_Tool output: 7820 characters, not included._
+
+**Tool call: Bash**
+
+``````json
+{
+  "command": "cd /home/rajarshi-verma/Desktop/filesure; S=/tmp/claude-1000/s/426679211475/scratchpad; python3 - <<'E'\np='test/e2e/app.spec.ts';s=open(p).read()\na=s.index('/** Runs in the browser'); b=s.index('for (const width of')\ns=s[:a]+'''/** Runs in the browser: text that is off the screen, cut off by its box or printed over other text. */\nfunction badText() {\n  const problems = document.documentElement.scrollWidth > innerWidth ? ['the page scrolls sideways'] : []\n  const seen: { text: string; box: DOMRect }[] = []\n  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)\n  while (walker.nextNode()) {\n    const text = walker.currentNode.textContent!.trim()\n    const range = document.createRange()\n    range.selectNodeContents(walker.currentNode)\n    let boxes = text ? [...range.getClientRects()] : []\n    for (let e = walker.currentNode.parentElement; e; e = e.parentElement) {\n      const { overflowX, overflowY } = getComputedStyle(e)\n      const outer = e.getBoundingClientRect()\n      if (outer.width === 1 || overflowX === 'auto') boxes = [] // only for screen readers, or a list that scrolls by itself\n      if (overflowX === 'hidden' && boxes.some((b) => b.right > outer.right + 1)) problems.push(`cut off at the side: ${text}`)\n      if (overflowY === 'hidden' && boxes.some((b) => b.bottom > outer.bottom + 4)) problems.push(`cut off below: ${text}`)\n    }\n    if (boxes.some((b) => b.left < 0 || b.right > innerWidth + 1)) problems.push(`off the screen: ${text}`)\n    seen.push(...boxes.map((box) => ({ text, box })))\n  }\n  seen.forEach((a, i) => seen.slice(i + 1).forEach((b) => {\n    const across = Math.min(a.box.right, b.box.right) - Math.max(a.box.left, b.box.left)\n    const down = Math.min(a.box.bottom, b.box.bottom) - Math.max(a.box.top, b.box.top)\n    if (across > 2 && down > 6) problems.push(`\"${a.text}\" is printed over \"${b.text}\"`)\n  }))\n  return problems\n}\n\n'''+s[b:].replace('page.evaluate(cutOff)','page.evaluate(badText)')\nopen(p,'w').write(s)\nE\nnpm run -s typecheck\ncat > $S/prove.ts <<'E'\nimport { createRequire } from 'node:module'\nimport { readFileSync } from 'node:fs'\nimport servers from '/home/rajarshi-verma/Desktop/filesure/test/e2e/servers.ts'\nconst { chromium } = createRequire('/home/rajarshi-verma/Desktop/filesure/package.json')('@playwright/test')\nconst src = readFileSync('/home/rajarshi-verma/Desktop/filesure/test/e2e/app.spec.ts', 'utf8')\nconst fn = src.slice(src.indexOf('function badText'), src.indexOf('for (const width of')).replace(/: \\{ text: string; box: DOMRect \\}\\[\\]/, '').replace('textContent!', 'textContent')\nasync function main() {\n  const stop = await servers(); const b = await chromium.launch()\n  try {\n    const FIX = '.search { min-width: 0 }'\n    for (const [what, css, width] of [['as it is', '', 390], ['with the fix', FIX, 390], ['with the fix', FIX, 320], ['with the fix', FIX, 640], ['with the fix', FIX, 768], ['with the fix', FIX, 1000],\n      ['BROKEN name cut', FIX + '.title { display: block; white-space: nowrap; overflow: hidden; width: 100px }', 1024],\n      ['BROKEN name cut below', FIX + '.title { display: block; overflow: hidden; width: 100px; height: 22px }', 1024],\n      ['BROKEN number spills', FIX + '.number-cell { width: 60px; white-space: nowrap }', 1024]] as const) {\n      const p = await b.newPage({ viewport: { width, height: 800 } }); let all: string[] = []\n      for (const a of ['/', '/?q=kaveriya', '/?q=orchidale electricals', '/?q=harbourly electricals', '/?q=U16488TG1997PTC100686', '/?q=' + 'x'.repeat(200), '/company/U16488TG1997PTC100685']) {\n        await p.goto('http://127.0.0.1:3210' + a); await p.waitForSelector('h1'); if (css) await p.addStyleTag({ content: css })\n        all.push(...await p.evaluate(`(${fn.trim()})()`) as string[])\n        if (what === 'with the fix' && width < 800) await p.screenshot({ path: `${process.argv[2]}/fix${width}-${a.slice(3, 9).replace(/\\W/g, '')}.png` })\n      }\n      console.log(what, width, all.length, all.slice(0, 3)); await p.close()\n    }\n  } finally { await b.close(); await stop() }\n}\nmain()\nE\nrm -f $S/w3*.png; timeout 110 npx tsx $S/prove.ts $S 2>&1 | grep -v SYNCHRONOUS; ls $S/fix*",
+  "description": "Rewrite the layout check and prove it catches broken pages",
+  "timeout": 150000
+}
+``````
+
+_Tool output: 4044 characters, not included._
+
+**Tool call: Bash**
+
+``````json
+{
+  "command": "cd /home/rajarshi-verma/Desktop/filesure; S=/tmp/claude-1000/s/426679211475/scratchpad; python3 - <<'E'\np='test/e2e/app.spec.ts';s=open(p).read()\ns=s.replace(\"const seen: { text: string; box: DOMRect }[] = []\",\"const seen: { node: Node; text: string; box: DOMRect }[] = []\")\ns=s.replace(\"\"\"  while (walker.nextNode()) {\n    const text = walker.currentNode.textContent!.trim()\n    const range = document.createRange()\n    range.selectNodeContents(walker.currentNode)\"\"\",\"\"\"  while (walker.nextNode()) {\n    const node = walker.currentNode\n    const text = node.textContent!.trim()\n    const range = document.createRange()\n    range.selectNodeContents(node)\"\"\")\ns=s.replace(\"for (let e = walker.currentNode.parentElement; e;\",\"for (let e = node.parentElement; e;\")\ns=s.replace(\"boxes.map((box) => ({ text, box }))\",\"boxes.map((box) => ({ node, text, box }))\")\ns=s.replace(\"if (across > 2 && down > 6)\",\"if (a.node !== b.node && across > 2 && down > 6)\")\nopen(p,'w').write(s)\nE\nsed -i \"s/text: string; box: DOMRect/node: Node; text: string; box: DOMRect/; s/{ width: 60px; white-space: nowrap }/{ white-space: nowrap; font-size: 30px } .number { font-size: 30px }/\" $S/prove.ts\nnpm run -s typecheck; timeout 110 npx tsx $S/prove.ts $S 2>&1 | grep -v SYNCHRONOUS; git status --short app | head -30; ls -la --time-style=+%H:%M app/styles.css",
+  "description": "Remove a false alarm and prove the check again",
+  "timeout": 150000
+}
+``````
+
+**Tool call: Read**
+
+``````json
+{
+  "file_path": "/tmp/claude-1000/s/426679211475/scratchpad/fix320-harbo.png"
+}
+``````
+
+**Tool call: Read**
+
+``````json
+{
+  "file_path": "/tmp/claude-1000/s/426679211475/scratchpad/fix768-harbo.png"
+}
+``````
+
+_Tool output: 1235 characters, not included._
+
+_Tool output: 119324 characters, not included._
+
+_Tool output: 69048 characters, not included._
+
+## Claude (2026-12-27 20:20 UTC)
+
+The check now catches real breakage and nothing else. Now I'll repeat every test three times to look for flaky ones, confirm `npm test` still ignores them, and check that nothing is left running.
+
+**Tool call: Bash**
+
+``````json
+{
+  "command": "cd /home/rajarshi-verma/Desktop/filesure; npx playwright test -c test/e2e --repeat-each 3 2>&1 | grep -E \"^  [0-9]+ (passed|failed|flaky)|^    test/e2e|SYNC\" | sort | uniq -c | cut -c1-170; npm test 2>&1 | grep -E \"^# (tests|pass|fail)\"; npm run -s typecheck && echo types ok; pgrep -af \"bin/postgres -D /tmp/company-search-|next/dist/bin/next start\" | cut -c1-100; find /tmp -maxdepth 1 -name 'company-search-*' -newer docs/production-setup.md; git status --short | grep -vE \" app/\"; wc -l test/e2e/*",
+  "description": "Repeat the browser tests and run the other tests",
+  "timeout": 300000
+}
+``````
+
+**Tool call: SendMessage**
+
+``````json
+{
+  "to": "adesigner-1631917ec3aad538",
+  "summary": "Phone overflow found, with a one-line fix",
+  "message": "The browser tests run against your pages now (your styles.css of 01:47): `npm run test:e2e`. 11 of 13 pass. I changed nothing in app/.\n\n1. TO FIX: on phones the search box in the header is wider than the screen, on every page that has it. At 320 px the box reaches 443 px, so the page slides sideways and the Search button is cut off. At 390 px it reaches the same 443 px on result pages.\n   Cause: `header .search` is a flex item that may not shrink below its content. The input already has `min-width: 0`; the form itself needs it.\n   Fix: add `min-width: 0` to `.search` (styles.css line 45). I tried it in the browser only: no problems left on 7 pages at 320, 390, 640, 768 and 1000 px.\n\n2. YOUR CHOICE: on phones, long dates such as \"22 Sep 2019\" break onto two lines, because `.date` is 90 px wide (seen at 320 px). Nothing is lost, but it looks untidy.\n\nThe tests find things by role and visible text. If you change one of these, tell me or update test/e2e/app.spec.ts: \"Filters\", \"Show N companies\", \"Clear\", \"Clear filters\", \"Remove filter: X\", \"Back to results for …\", \"Try again\", \"Searching…\", or the State and Status labels.",
+  "type": "message",
+  "recipient": "adesigner-1631917ec3aad538",
+  "recipient_kind": "agent",
+  "content": "The browser tests run against your pages now (you…"
+}
+``````
+
+_Tool output: 1086 characters, not included._
+
+_Tool output: 308 characters, not included._
+
+## Claude (2026-12-27 20:21 UTC)
+
+The results are stable: the same two tests fail every time, for the one known fault, and the other 11 always pass. One database is still running, so I'll check whose it is before touching anything.
+
+**Tool call: Bash**
+
+``````json
+{
+  "command": "ps -o pid,ppid,lstart,args -p 348125 | cut -c1-150; P=$(ps -o ppid= -p 348125 | tr -d ' '); while [ \"$P\" -gt 1 ]; do ps -o pid,ppid,lstart,args -p $P | tail -1 | cut -c1-170; P=$(ps -o ppid= -p $P | tr -d ' '); done; ls -ld --time-style=full-iso /tmp/company-search-4cdG4N; date\ncd /home/rajarshi-verma/Desktop/filesure; echo \"--- interrupted run:\"; (timeout -s INT 9 npx playwright test -c test/e2e --repeat-each 5 >/dev/null 2>&1); sleep 3; pgrep -af \"bin/postgres -D /tmp/company-search-|dist/bin/next start\" | cut -c1-60; ls -d /tmp/company-search-*"
+}
+``````
+
+_Tool output: 1700 characters, not included._
+
+## Claude (2026-12-27 20:21 UTC)
+
+That database is not from my tests: it is an `npm run local` that a teammate started, so I left it alone. Stopping my tests halfway also leaves nothing behind.
+
+**Tool call: SendMessage**
+
+``````json
+{
+  "to": "main",
+  "summary": "Browser tests ready: 11 of 13 pass, one real phone bug",
+  "message": "Item 2 is ready: 13 browser tests in test/e2e, run with `npm run test:e2e`. 11 pass. The other 2 (320 and 390 px) fail because of one real layout bug in app/. Nothing is committed.\n\nTHE BUG: on phones the header's search box is wider than the screen, so the page slides sideways and the Search button is cut off. The fix is one line in app/styles.css: `min-width: 0` on `.search`. I tried it in the browser only and it cleared the 7 pages I checked at both phone widths. app/ is the designer's, so I sent it to them. The two tests should pass once it is in; I have not run the full set with it.\n\nHOW IT WORKS: it builds the app and starts it twice, once on a temporary database and once with no database to reach. It sets DATABASE_URL itself, so it never uses .env.local or Neon. It needs ports 3210 and 3211 free.\n\nCOVERED: everything on your list.\n- The 5 widths, 9 pages each: text off the screen, cut off, or printed over other text. I broke the page on purpose in three ways and the check caught each one.\n- Keyboard only, from search to a company and back.\n- Searches that are too long.\n- Filters on laptop and phone.\n- Previous names.\n- Exact, close and unknown company numbers.\n- A slow search, and no database.\n\nNOT COVERED: only Chromium is tested, not Safari or Firefox. The copy button, and the company page without a database, have no browser test.\n\nRESULTS: three runs of every test gave the same result each time. `npm test` (37 of 37) and the type check pass, and `npm test` does not pick these files up.\n\nFOR YOU\n- package.json and package-lock.json now include @playwright/test 1.66.1.\n- To run them on GitHub, add these after the build step in checks.yml (not tried there):\n  - run: npx playwright install --with-deps --only-shell chromium\n  - run: npx playwright test -c test/e2e\n- On a new computer, run `npx playwright install --only-shell chromium` once first. This is worth a line in the README.\n\nStill waiting on the user: approval of the item 1 script changes and of the production steps.",
+  "type": "message",
+  "recipient": "main",
+  "recipient_kind": "main",
+  "content": "Item 2 is ready: 13 browser tests in test/e2e, ru…"
+}
+``````
+
+_Tool output: 118 characters, not included._
+
+## Claude (2026-12-27 20:21 UTC)
+
+Both items are ready: the production setup steps are written, and the browser tests run against the real pages. I changed nothing on Neon or Vercel and committed nothing.
+
+## 1. Production database
+The steps are in `docs/production-setup.md`. You will:
+1. Create the tables, load the 600 companies and run the checks, from your own terminal.
+2. Reset the password of `app_reader`, the read-only role, in the Neon console.
+3. Copy its pooled address into Vercel as `DATABASE_URL`, for Production only, and redeploy.
+
+I rehearsed the terminal commands and the undo steps on a temporary local database, and no address or password appeared on screen or in the shell history. The Neon and Vercel website steps come from their documentation; I have not clicked through them.
+
+**Needs your approval:**
+- **Script changes:** these must be in place before you start.
+  - **Password:** `app_reader` now starts with a random password nobody sees. Without one, Neon's console refuses to reset it.
+  - **Undo:** the old undo step would have failed on Neon, so I fixed it.
+  - **Checks:** `npm run check` now also confirms that `app_reader` can only read.
+- **Running the steps on production:** this is a separate approval.
+
+## 2. Browser tests
+`npm run test:e2e` runs 13 tests, and 11 pass. The other two, at 320 and 390 px, fail because of a real bug: on phones the search box is wider than the screen, which cuts off the Search button.
+
+The fix is one line, and it worked when I tried it in the browser on seven pages. I sent it to the designer, who owns those files. The full set still needs a run once it is in.
+
+The tests cover all five widths, keyboard use, long searches, filters, previous names, company numbers, slow searches and a missing database. They only use Chromium, so Safari and Firefox are untested. The copy button has no browser test yet.
+
+## Message from another agent (2026-12-27 20:33 UTC)
+
+<teammate-message teammate_id="designer" color="green" summary="Roles and wording for browser tests">
+The page is built in app/ (uncommitted, not yet reviewed by the user). These are the names your Playwright tests can use. Wording may still change after the user's review.
+
+- Search box: textbox "Company name or number" (inside role=search). Buttons: "Search" (reads "Searching…" while waiting) and "Clear search".
+- Results heading (h1): "7 companies for “manthan logistics 2012”", "4 of 7 companies for “…”", "23 companies incorporated in 1997". Below 640px, " for “…”" is hidden, so match on /^7 companies/.
+- All matches hidden by filters: h1 "7 matching companies are hidden by your filters" (singular: "1 matching company is hidden by your filters").
+- Filters at 640px and wider: comboboxes "State" and "Status"; option text is "Active (4)" and option value is "Active". Zero choices are disabled.
+- Filters below 640px: button "Filters" or "Filters (1)", dialog "Filters", radios such as "Active 4", buttons "Clear", "Show 4 companies" and "Close filters".
+- Filters in use: links "Remove filter: Active" and "Clear filters".
+- Add a word: links such as "chemicals 6", button "5 more" / "Show fewer".
+- Result row: one link per company, class "row", going to /company/<number>?q=…. Its name includes hidden words such as "Incorporated", "State", "Company number" and "Status".
+- Company numbers show small gaps made with CSS. The text has no spaces, but it is split across several spans.
+- Close number: h1 "No exact match found for this company number", h2 "Possible match" or "Equally close". None: h1 "No match found for this company number".
+- Company page: link "Back to results for “…”", button "Copy company number", then the status text "Company number copied".
+- Failures: a failed search shows h1 "The search did not work" and a LINK "Try again". A failed company page shows h1 "This page did not load" and a BUTTON "Try again". Unknown company: a real 404 with h1 "Company not found".
+- First visit while loading: "Searching…" with class "loading". Later searches: .results[aria-busy=true] around the old results.
+
+Playwright 1.66.1 wants Chromium build 1260, which is not installed on this computer (1259 is). I pointed my checks at 1259 and downloaded nothing. No new dependencies needed.
+</teammate-message>
+
+## Claude (2026-12-27 20:33 UTC)
+
+The designer's version has moved on, so I'll run the tests again on it. I'll also add short checks for the two gaps I reported: the copy button, and the company page without a database.
+
+**Tool call: Bash**
+
+``````json
+{
+  "command": "cd /home/rajarshi-verma/Desktop/filesure; python3 - <<'E'\np='test/e2e/app.spec.ts';s=open(p).read()\na=\"test('a slow search shows\"\ns=s.replace(a,\"\"\"test('copying a company number is confirmed, and nothing on the page moves', async ({ page, context }) => {\n  await context.grantPermissions(['clipboard-read', 'clipboard-write'])\n  await page.setViewportSize(PHONE)\n  await page.goto('/company/U16488TG1997PTC100685')\n  const below = page.getByRole('heading', { name: 'Previous name' })\n  const before = await below.boundingBox()\n  await page.getByRole('button', { name: 'Copy company number' }).click()\n  await expect(page.getByRole('status').filter({ hasText: 'Company number copied' })).toBeVisible()\n  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('U16488TG1997PTC100685')\n  expect(await below.boundingBox()).toEqual(before)\n})\n\n\"\"\"+a,1)\ne=\"  await expect(page.getByRole('link', { name: 'Try again' })).toBeVisible()\\n\"\nassert e in s\ns=s.replace(e,e+\"\"\"\n  await page.goto(`${process.env.APP_WITHOUT_DATABASE}/company/U16488TG1997PTC100685`)\n  await expect(heading(page)).toHaveText('This page did not load')\n  await expect(page.getByRole('button', { name: 'Try again' })).toBeVisible()\n\"\"\",1)\ns=s.replace(\"test('without a database the page still opens, says what happened and keeps the search'\",\"test('without a database both pages say what happened, and the search text stays'\")\nopen(p,'w').write(s)\nE\nls -la --time-style=+%H:%M app/*.css app/*.tsx | awk '{print $6,$7}'; date +%H:%M; grep -n \"^\\.search {\\|header .search {\\|^  \\.date\" app/styles.css\nnpm run -s typecheck && timeout 200 npm run -s test:e2e -- --repeat-each 3 2>&1 | grep -vE \"SYNC|^ +at |^$\" | tail -70 | cut -c1-230",
+  "description": "Add two checks, rebuild and run the browser tests",
+  "timeout": 280000
+}
+``````
+
+_Tool output: 6218 characters, not included._
+
+**Tool call: Bash**
+
+``````json
+{
+  "command": "cd /home/rajarshi-verma/Desktop/filesure; S=/tmp/claude-1000/s/426679211475/scratchpad\nDATABASE_URL=postgres://nobody@127.0.0.1:1/none node node_modules/next/dist/bin/next start -H 127.0.0.1 -p 3225 > $S/nodb.log 2>&1 & P=$!\nsleep 3\nfor u in '/?q=manthan' '/company/U16488TG1997PTC100685' '/?q=manthan' '/'; do echo \"$u $(curl -s -o $S/out.html -w '%{http_code}' \"http://127.0.0.1:3225$u\") h1: $(grep -o '<h1[^>]*>[^<]*' $S/out.html | head -2 | tr '\\n' ' ')\"; kill -0 $P 2>/dev/null && echo alive || echo DEAD; done\nkill $P; cut -c1-220 $S/nodb.log | head -40\necho ==== e2e 1x; timeout 120 npx playwright test -c test/e2e -g \"320|without a database\" --workers 1 2>&1 | grep -vE \"SYNC|^ +at |^$\" | head -60 | cut -c1-220\npgrep -af \"playwright|next start|next dev|next build\" | cut -c1-120",
+  "description": "Reproduce both failures on a throwaway server",
+  "timeout": 200000
+}
+``````
+
+_Tool output: 4619 characters, not included._
+
+**Tool call: Bash**
+
+``````json
+{
+  "command": "cd /home/rajarshi-verma/Desktop/filesure; python3 - <<'E'\np='test/e2e/servers.ts';s=open(p).read()\ns=s.replace(\"async function start(port: number, databaseUrl: string) {\",\"async function start(databaseUrl: string) {\")\ns=s.replace(\"'-p', `${port}`]\",\"'-p', '0']\")\na=s.index(\"  await new Promise<void>\"); b=s.index(\"export default\")\ns=s[:a]+'''  const address = await new Promise<string>((ready, failed) => {\n    let output = ''\n    app.stdout.on('data', (text) => {\n      output += text\n      const local = /http:\\\\/\\\\/127\\\\.0\\\\.0\\\\.1:\\\\d+/.exec(output)\n      if (local && output.includes('Ready')) ready(local[0])\n    })\n    app.once('exit', () => failed(new Error(`The app did not start. Is there a build?\\\\n${output}`)))\n  })\n  return { app, address }\n}\n\n'''+s[b:]\na=s.index(\"    apps.push(await start(3210\"); b=s.index(\"  } catch (e) {\")\ns=s[:a]+'''    for (const [name, url] of [['APP', db.appUrl], ['APP_WITHOUT_DATABASE', 'postgres://nobody@127.0.0.1:1/none']] as const) {\n      const { app, address } = await start(url)\n      apps.push(app)\n      process.env[name] = address // the tests can read these\n    }\n    process.env.OWNER_URL = db.ownerUrl\n'''+s[b:]\nimport re\ns=re.sub(r\"  process\\.env\\.OWNER_URL = db\\.ownerUrl // the tests.*\\n  process\\.env\\.APP_WITHOUT.*\\n\",\"\",s)\nopen(p,'w').write(s)\np='test/e2e/playwright.config.ts';s=open(p).read()\ns=s.replace(\"outputDir: '../../node_modules/.cache/e2e', // what a failed test leaves behind, out of Git's sight\",\"outputDir: '../../.next/e2e', // what a failed test leaves behind, out of Git's sight\")\ns=s.replace(\"baseURL: 'http://127.0.0.1:3210'\",\"baseURL: process.env.APP\")\nopen(p,'w').write(s)\nE\ncat test/e2e/servers.ts; npm run -s typecheck\n(timeout 100 npx playwright test -c test/e2e --repeat-each 3 > /tmp/claude-1000/s/426679211475/scratchpad/a.log 2>&1 &) ; sleep 1\ntimeout 110 npx playwright test -c test/e2e --output=/tmp/claude-1000/s/426679211475/scratchpad/out2 2>&1 | grep -vE \"SYNC|^ +at |^$\" | tail -40 | cut -c1-200\nsleep 25; echo \"=== other run at the same time\"; grep -vE \"SYNC|^ +at |^$\" /tmp/claude-1000/s/426679211475/scratchpad/a.log | tail -40 | cut -c1-200",
+  "description": "Use free ports, then run two test sets at once",
+  "timeout": 280000
+}
+``````
+
+_Tool output: 8212 characters, not included._
+
+## Claude (2026-12-27 20:35 UTC)
+
+All 14 tests pass, even with two full sets running at once. A last check that nothing is left behind, then I'll tell the team.
+
+**Tool call: Bash**
+
+``````json
+{
+  "command": "cd /home/rajarshi-verma/Desktop/filesure; ls -d .next/e2e test/e2e/* /tmp/company-search-* 2>&1; pgrep -af \"bin/next start|bin/postgres -D\" | cut -c1-90; npm test 2>&1 | grep -E \"^# (pass|fail)\"; git status --short | grep -vE \" app/\""
+}
+``````
+
+**Tool call: SendMessage**
+
+``````json
+{
+  "to": "adesigner-1631917ec3aad538",
+  "summary": "All 14 browser tests pass on your version",
+  "message": "Thanks, the names all match. All 14 browser tests pass on your app/ as of 02:02, including the phone widths after your `min-width` fix.\n\nIf you saw odd failures around 02:03 (connection refused, or missing trace files), that was my setup: your run and mine shared fixed ports and one output folder. Please copy test/e2e again: each run now picks free ports and writes failures to its own .next/e2e. Two sets at the same time now pass.\n\nChromium 1260 is installed now, so you no longer need to point at 1259.\n\nTwo tests are new: copying a company number is confirmed and moves nothing, and a company page without a database shows \"This page did not load\".",
+  "type": "message",
+  "recipient": "adesigner-1631917ec3aad538",
+  "recipient_kind": "agent",
+  "content": "Thanks, the names all match. All 14 browser tests…"
+}
+``````
+
+**Tool call: SendMessage**
+
+``````json
+{
+  "to": "main",
+  "summary": "All 14 browser tests now pass",
+  "message": "Update to item 2: all 14 browser tests now pass on the designer's app/ as of 02:02. The designer fixed the phone bug. This replaces my earlier \"11 of 13\". Still uncommitted.\n\nChanged since my last message:\n- Two tests cover gaps I had reported: the copy button, and the company page without a database.\n- Ports 3210 and 3211 are no longer needed. Each run picks free ports, because the designer's run and mine clashed. Two full sets at the same time now pass.\n\nThe two lines I suggested for checks.yml are unchanged, and still not tried on GitHub. Only Chromium is tested.",
+  "type": "message",
+  "recipient": "main",
+  "recipient_kind": "main",
+  "content": "Update to item 2: all 14 browser tests now pass o…"
+}
+``````
+
+_Tool output: 452 characters, not included._
+
+_Tool output: 308 characters, not included._
+
+_Tool output: 118 characters, not included._
+
+## Claude (2026-12-27 20:35 UTC)
+
+All 14 browser tests now pass on the designer's current pages, including the two phone widths that failed before. The designer has fixed the search box that was wider than the screen.
+
+- **Two new tests:** one checks that copying a company number is confirmed without anything on the page moving. The other checks that a company page explains the problem when the database is unavailable.
+- **Fixed in the test setup:** the designer and I ran the tests at the same moment and the two runs disturbed each other, which caused some false failures. Each run is now separate, and two full sets at once both passed.
+- **Not tested:** Safari and Firefox. The tests have not run on GitHub yet either.
+
+Nothing is committed, and Neon and Vercel are unchanged. I still need two separate approvals from you:
+1. The small script changes for the production setup.
+2. Running the steps in `docs/production-setup.md` on production.
+
+## Message from another agent (2026-12-27 20:35 UTC)
+
+<teammate-message teammate_id="designer" color="green" summary="Both fixed; 14 of 14 browser tests pass">
+Both problems are fixed in the current app/styles.css, and all 14 of your browser tests pass on it.
+
+- Search box: `.search` now has `min-width: 0`, the same fix you found.
+- Dates: they no longer wrap, and the phone column is 98px wide.
+
+My first `npm run test:e2e` started while your `--repeat-each 3` run was still going. It rebuilt .next and then stopped because port 3210 was in use. If that run of yours shows odd failures, my rebuild is the likely cause, so please rerun it before looking for a bug. I left your processes alone.
+
+The names you listed are unchanged. One addition: the "5 more" button now changes to "Show fewer" instead of disappearing. I'll tell you before changing any wording after the user's review.
+</teammate-message>
+
+## Claude (2026-12-27 20:35 UTC)
+
+The designer has confirmed that the search box and the wrapping dates are fixed, and that all 14 browser tests pass on their side too. The odd failures I saw earlier came from our two test runs overlapping. I have since separated the runs and rerun everything, and it all passed.
+
+I have nothing left to do on this task until you decide on two things:
+1. **Script changes:** whether to accept the small changes for the production setup.
+2. **Production:** whether to run the steps in `docs/production-setup.md`. The script changes need to be in place first.
+
+## Message from another agent (2026-12-27 20:38 UTC)
+
+<teammate-message teammate_id="team-lead" summary="Follow-up commit approved; look for remaining edge cases">
+The user approved the follow-up commit (your script changes, the role check, the guide, and my shutdown fix in scripts/temporary-db.ts), and approved the production setup, which they will run themselves. Nobody on the team touches production. Their full message is the latest typed one in the lead chat. I am committing those files now, so please leave these alone until I say it is pushed: db/, scripts/, test/import.test.ts, docs/production-setup.md. I edited step 6 of the guide, because Vercel already has a DATABASE_URL: the live site wakes production but gets 503.
+
+Next task: investigate remaining functional edge cases in the search, the API and how the pages use them. The user said not to repeat completed tests, so look only where nothing has been checked yet. Ideas, not a list to tick off:
+- What people really paste: company numbers with spaces or gaps (the page now shows them grouped as "U16488 TG 1997 PTC 100685", and someone may retype that), hyphens, lower case, O for 0, a name and number together, a name copied with a trailing comma or line break, "M/s", "&" and "and", Pvt/Private/P Ltd forms, full-width or accented characters, Hindi text, emoji.
+- URLs edited or shared by hand: an unknown state or status, repeated parameters (?q=a&q=b), filters without a search, wrong letter case, broken percent-encoding, null characters, a company number in lower case or that does not exist, very long values. None should give a 500.
+- Years and states: a year outside the data, two years, a year next to a name that contains digits, a state name that is also part of a company name.
+- Database behaviour: the 3-second limit being hit, the first request after Neon has slept (about 2.2 seconds in your measurements), and several requests at once with the pool's limit of 5. Test on a temporary local database only.
+For each real problem: a failing test first, then the smallest fix in the right place. If a fix would change ranking, the contract or approved wording, do not make it: report it to me with an example. Report what you tried that was already fine in a line or two.
+
+Production procedure: you already rehearsed it on a clean temporary database as a non-superuser named neondb_owner, so do not repeat it. Only tell me if some step in the guide was NOT part of that rehearsal, apart from the Neon and Vercel website clicks and Neon accepting the random password, which I know about.
+
+The designer is changing the headline back to "Find the right company" and finishing the other screens, so expect a few test wordings to change. No commits, no Neon changes.
+</teammate-message>

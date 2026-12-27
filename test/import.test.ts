@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import { after, before, test } from 'node:test'
 import pg from 'pg'
-import { searchTablesMatch, suppliedDataset } from '../scripts/dataset-check.ts'
+import { readerProblems, searchTablesMatch, suppliedDataset } from '../scripts/dataset-check.ts'
 import { checkFile, importCompanies, ImportError, parseCsv, STATUSES } from '../scripts/import.ts'
 import { migrate } from '../scripts/migrate.ts'
 import { chooseTarget } from '../scripts/target.ts'
@@ -114,6 +114,10 @@ test('two imports cannot run together', async () => {
 test('the app role can read, cannot write, and is cut off after 3 seconds', async () => {
   for (const sql of ['delete from company', `update company set status = 'Active'`, 'insert into word values (1, 1)', 'truncate word', 'create table x (a int)'])
     await assert.rejects(app.query(sql), /permission denied/, sql)
+  assert.deepEqual(await readerProblems(owner), [])
+  await owner.query('grant update on word to app_reader')
+  assert.deepEqual(await readerProblems(owner), ['it can change word'])
+  await owner.query('revoke update on word from app_reader')
   const start = performance.now()
   await assert.rejects(app.query('select pg_sleep(10)'), /statement timeout/)
   assert.ok(performance.now() - start < 4000)
@@ -164,6 +168,27 @@ test('migrations: nothing pending after a run, and they can be undone and reappl
     assert.deepEqual(await migrate(small.ownerUrl, { dryRun: true }), ['0001_tables', '0002_read_only_role'])
     assert.equal((await migrate(small.ownerUrl)).length, 2)
   } finally { await small.stop() }
+})
+
+test('an owner without superuser rights, as on Neon, can run every migration, import, and undo it all', async () => {
+  const small = await temporaryDatabase({ load: false })
+  const superuser = new pg.Client(small.ownerUrl)
+  await superuser.connect()
+  try {
+    await migrate(small.ownerUrl, { direction: 'down', count: 2 })
+    await superuser.query(`create role neondb_owner login createrole createdb password 'local'`)
+    await superuser.query('create database neondb owner neondb_owner')
+    const url = small.ownerUrl.replace('owner:', 'neondb_owner:').replace('/companies', '/neondb')
+    assert.equal((await migrate(url)).length, 2)
+    const db = new pg.Client(url)
+    await db.connect()
+    await importCompanies(db, csv)
+    assert.deepEqual(await readerProblems(db), [])
+    await db.query(`alter role app_reader password 'replaced'`) // it has the right to, because it made the role
+    await db.end()
+    assert.equal((await migrate(url, { direction: 'down', count: 2 })).length, 2)
+    assert.equal((await superuser.query(`select from pg_roles where rolname = 'app_reader'`)).rowCount, 0)
+  } finally { await superuser.end(); await small.stop() }
 })
 
 test('production is never the default', () => {

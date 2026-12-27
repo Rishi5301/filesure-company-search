@@ -1,5 +1,6 @@
-// Two separate questions about a loaded database:
+// Three separate questions about a loaded database:
 // - searchTablesMatch: true for any data. Were search_name and word built with the rules in today's code?
+// - readerProblems: can the app's role read everything it needs, change nothing, and is it cut off after 3 seconds?
 // - suppliedDataset: only for data/companies.csv, using the facts measured by analysis/explore_data.py.
 import type { Database } from '../src/search/candidates.ts'
 import { baseWords, sound } from '../src/search/rules.ts'
@@ -19,6 +20,25 @@ export async function searchTablesMatch(db: Database): Promise<string[]> {
       (select from search_name n where n.company_number = o.company_number and not n.is_current and n.name = o.name)) as old`)).rows[0]
   if (orphans.current || orphans.old) stale.push(`${orphans.current} current and ${orphans.old} old names cannot be searched`)
   return stale.length ? [...stale.slice(0, 10), 'run the import again'] : []
+}
+
+export async function readerProblems(db: Database): Promise<string[]> {
+  const { rows: [role] } = await db.query(`select rolsuper or rolcreaterole or rolcreatedb or rolbypassrls as powerful, rolconfig::text as settings,
+    (select string_agg(r.rolname, ', ') from pg_auth_members m join pg_roles r on r.oid = m.roleid where m.member = a.oid) as member_of
+    from pg_roles a where rolname = 'app_reader'`)
+  if (!role) return ['the role does not exist: run the migrations']
+  const problems = []
+  if (role.powerful || role.member_of) problems.push(`it has more rights than reading (${role.member_of ?? 'role attributes'})`)
+  if (!role.settings?.includes('statement_timeout=3s')) problems.push('its 3-second limit is missing')
+  if ((await db.query(`select has_schema_privilege('app_reader', 'public', 'create') as yes`)).rows[0].yes) problems.push('it can create tables')
+  const { rows: tables } = await db.query(`select relname as name, has_table_privilege('app_reader', oid, 'select') as reads,
+    has_table_privilege('app_reader', oid, 'insert, update, delete, truncate') as writes
+    from pg_class where relkind = 'r' and relnamespace = 'public'::regnamespace and relname <> 'pgmigrations'`)
+  for (const t of tables) {
+    if (!t.reads) problems.push(`it cannot read ${t.name}`)
+    if (t.writes) problems.push(`it can change ${t.name}`)
+  }
+  return problems
 }
 
 const FACTS: [string, string, unknown][] = [

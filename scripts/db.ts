@@ -8,7 +8,7 @@ import { createInterface } from 'node:readline/promises'
 import { parseArgs } from 'node:util'
 import pg from 'pg'
 import { RULES_VERSION } from '../src/search/rules.ts'
-import { searchTablesMatch, suppliedDataset } from './dataset-check.ts'
+import { readerProblems, searchTablesMatch, suppliedDataset } from './dataset-check.ts'
 import { importCompanies } from './import.ts'
 import { migrate } from './migrate.ts'
 import { chooseTarget } from './target.ts'
@@ -34,7 +34,7 @@ async function main() {
 
   if (existsSync('.env.local')) process.loadEnvFile('.env.local')
   const { url, host } = chooseTarget(values.production, process.env)
-  console.log(`${values.production ? 'PRODUCTION' : 'development'}: ${host}`)
+  console.log(`${values.production ? 'PRODUCTION' : 'development'}: ${host.replace(/^(ep-\w+-\w+).*/, '$1...')}`) // enough to recognise it
 
   if (command === 'migrate') {
     const pending = await migrate(url, { dryRun: true })
@@ -62,7 +62,11 @@ async function main() {
     console.log(stale.length ? `Search tables are out of date:\n  ${stale.join('\n  ')}` : 'Search tables match the rules in the code.')
     const facts = file ? [] : await suppliedDataset(db) // only meaningful for the supplied file
     if (facts.length) console.table(facts)
-    if (stale.length || facts.some((f) => !f.ok)) process.exitCode = 1
+    const reader = await readerProblems(db)
+    console.log(reader.length ? `app_reader is not safe to use:\n  ${reader.join('\n  ')}` : 'app_reader can read every table and change none.')
+    const users = (await db.query(`select distinct usename from pg_stat_activity where datname = current_database() and pid <> pg_backend_pid() and usename is not null order by 1`)).rows
+    console.log(`Connected right now, besides this command: ${users.map((u) => u.usename).join(', ') || 'nobody'}`)
+    if (stale.length || reader.length || facts.some((f) => !f.ok)) process.exitCode = 1
   } finally {
     await db.end()
   }

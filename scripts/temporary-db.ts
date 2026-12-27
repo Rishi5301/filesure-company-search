@@ -25,12 +25,23 @@ export async function temporaryDatabase({ load = true } = {}) {
     initdbFlags: ['--encoding=UTF8', '--locale=C'], postgresFlags: ['-c', 'listen_addresses=127.0.0.1', '-c', 'unix_socket_directories='],
     onLog: () => {}, onError: () => {},
   })
-  const stop = () => server.stop() // also deletes the folder, because persistent is false
+  const url = (user: string) => `postgres://${user}:local@127.0.0.1:${port}/companies`
+  // pool.end() does not wait for its connections to close. Stopping the server before they do is an error that ends Node.
+  const connectionsClosed = async () => {
+    const owner = new pg.Client(url('owner'))
+    await owner.connect()
+    const others = `select from pg_stat_activity where backend_type = 'client backend' and pid <> pg_backend_pid()`
+    for (let i = 0; i < 100 && (await owner.query(others)).rowCount; i++) await new Promise((r) => setTimeout(r, 20)) // 2 seconds at most
+    await owner.end()
+  }
+  const stop = async () => {
+    await connectionsClosed().catch(() => {}) // it may not have started
+    await server.stop() // also deletes the folder, because persistent is false
+  }
   await server.initialise()
   await server.start()
   try {
     await server.createDatabase('companies')
-    const url = (user: string) => `postgres://${user}:local@127.0.0.1:${port}/companies`
     await migrate(url('owner'))
     const owner = new pg.Client(url('owner'))
     await owner.connect()
