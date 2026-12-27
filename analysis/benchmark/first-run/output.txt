@@ -1,0 +1,189 @@
+### python3 -I ranking_check.py
+ 1 exact            Sahyadriya Logistics Private Limited       [1]  first: U20696TG2013PTC100959 
+ 2 exact            Bluepeak Infra India Private Limited       [1, 2]  first: U20298TN2003PTC150690 
+ 3 exact            INDRAYANI TEXTILES INDIA PVT. LTD.         [1, 2]  first: U88166TG2004PTC165212 
+ 4 exact            M/s Manthan Logistics (P) Ltd              [5, 1, 1]  first: U10578RJ2006PTC147813, U16488TG1997PTC100685, U36240MH2012PTC125756 
+ 5 twins            Manthan Logistics Private Limited          [5, 1, 1]  first: U10578RJ2006PTC147813, U16488TG1997PTC100685, U36240MH2012PTC125756 
+ 6 twins            manthan logistics                          [7]  first: U10105KL2018PLC137675, U10578RJ2006PTC147813, U16488TG1997PTC100685 
+ 7 twins            manthan logistics limited                  [1, 6]  first: U10105KL2018PLC137675 
+ 8 twins            manthan logistics india                    [1, 6]  first: U42931RJ2008PTC175761 
+ 9 twins            Everline Agro Private Limited              [2, 1, 1]  first: U55060GJ1987PTC151649, U97818GJ1987PTC174665 
+10 twins            vasundhra chemicals                        [5]  first: U24354DL2019PTC133291, U48857TN2005PTC112741, U49984TG2022PTC109316 
+11 misspelling      vasundhara chemicals                       [5]  first: U24354DL2019PTC133291, U48857TN2005PTC112741, U49984TG2022PTC109316 
+12 misspelling      kaveri trading                             [6]  first: U34950MH2019PTC101370, U36548UP1993PTC155348, U50182KA1985PTC129592 
+13 misspelling      lotus textiles                             [3]  first: U33655GJ1999PTC105206, U37990DL2004PTC118632, U95995MH2011PTC125345 
+14 misspelling      orchid steels                              [4]  first: U15686MH2006PTC150827, U49057GJ2016PTC151238, U54312TN2010PTC179460 
+15 misspelling      mantan logistcs pvt ltd                    [5, 1, 1]  first: U10578RJ2006PTC147813, U16488TG1997PTC100685, U36240MH2012PTC125756 
+16 misspelling      bluepeak indra                             [3]  first: U20298TN2003PTC150690, U26441RJ1988PLC100137, U86225WB2009PTC173706 
+17 misspelling      harborly electricals                       [4, 3]  first: U35672MH2006PTC114659, U51316GJ2005PLC151786, U53661WB1995PLC121783 
+18 misspelling      zefirus infra                              []  first: - 
+19 word order       logistics manthan                          [7]  first: U10105KL2018PLC137675, U10578RJ2006PTC147813, U16488TG1997PTC100685 
+20 old name         Everline Foods Pvt Ltd                     [1]  first: U91543WB1991PTC100411 
+21 old name         quillon foods                              [1]  first: U77207UP1990PTC163842 
+22 old name         Indrayani Healthcare Private Limited       [2, 2, 1]  first: U76948MH1992PTC107398, U85430KL1987PTC142059 
+23 old name         sahyadria software                         [1]  first: U15686MH2006PTC150827 
+24 current and old  Harbourly Electricals Private Limited      [1, 2, 1, 2, 1]  first: U78609RJ2019PTC145210 
+25 current and old  harbourly electricals                      [4, 3]  first: U35672MH2006PTC114659, U51316GJ2005PLC151786, U53661WB1995PLC121783 
+26 current and old  Vasundhra Packaging Private Limited        [1, 1, 1, 1]  first: U92931MH1996PTC131647 
+27 current and old  Rangoliya Steels Private Limited           [3, 1]  first: U15726GJ2024PTC157266, U36548UP1993PTC155348, U49853GJ1988PTC142196 
+28 company number   U16488TG1997PTC100685                      [1]  first: U16488TG1997PTC100685 
+29 company number   cin: u16488 tg1997 ptc100685               [1]  first: U16488TG1997PTC100685 
+30 company number   U16488TG1997PTC10O658                      [1]  first: U16488TG1997PTC100685 
+31 company number   100685                                     [1]  first: U16488TG1997PTC100685 
+32 company number   U16488                                     [1]  first: U16488TG1997PTC100685 
+33 company number   TG1997                                     [4]  first: U16488TG1997PTC100685, U21607TG1997PTC132743, U57887TG1997PTC111782 
+34 company number   U16488TG1997PTC999999                      []  first: - 
+35 company number   2012                                       []  first: - 
+36 split or joined  blue peak infra                            [3]  first: U20298TN2003PTC150690, U26441RJ1988PLC100137, U86225WB2009PTC173706 
+37 split or joined  manthanlogistics                           [7]  first: U10105KL2018PLC137675, U10578RJ2006PTC147813, U16488TG1997PTC100685 
+38 too vague        kaveriya                                   [27, 1]  first: U10886GJ2013PTC147128, U25734RJ2017PTC138634, U27588WB2018PTC134387 
+39 too vague        infra                                      [47, 4]  first: U15596KL1997PTC121646, U15661DL1994PTC133428, U16838UP1988PTC132195 
+40 too vague        manthan india                              [10, 17, 6]  first: U26690KA2015PTC119043, U34593KL2000PTC177268, U42931RJ2008PTC175761 
+41 too vague        pvt ltd                                    []  first: - 
+42 no match         kaveriya agro                              []  first: - 
+43 no match         reliance steels                            []  first: - 
+44 no match         asdfgh                                     []  first: - 
+45 filters          manthan logistics                          [1]  first: U10105KL2018PLC137675 {'state': 'Kerala'}
+46 filters          bluepeak infra                             []  first: - {'state': 'Kerala'}
+46 cases, 0 differ from the rule model
+
+> Harbourly Electricals Private Limited
+   U78609RJ2019PTC145210 Harbourly Electricals Private Limited | old: - | Rajasthan 2019-09-22 Active
+   --
+   U80635KL2019PTC169733 Vasundhra Healthcare Private Limited | old: Harbourly Electricals Pvt Ltd | Kerala 2019-10-05 Active
+   U16488TG1997PTC100685 Manthan Logistics Private Limited | old: Harbourly Electricals Private Limited | Telangana 1997-10-23 Active
+   --
+   U35672MH2006PTC114659 Harbourly Electricals India Private Limited | old: - | Maharashtra 2006-08-01 Active
+   --
+   U51316GJ2005PLC151786 Harbourly Electricals Limited | old: - | Gujarat 2005-12-04 Active
+   U53661WB1995PLC121783 Harbourly Electricals India Limited | old: - | West Bengal 1995-11-01 Active
+   --
+   U24342WB1990PLC180556 Yashodeep Foods Limited | old: Harbourly Electricals Limited | West Bengal 1990-07-03 Under Liquidation
+   --
+
+> Rangoliya Steels Private Limited
+   U36548UP1993PTC155348 Kaveriya Trading Private Limited | old: Rangoliya Steels Pvt Ltd | Uttar Pradesh 1993-05-02 Active
+   U49853GJ1988PTC142196 Bluepeak Packaging India Private Limited | old: Rangoliya Steels Private Limited | Gujarat 1988-05-17 Active
+   U15726GJ2024PTC157266 Lotusfield Agro Private Limited | old: Rangoliya Steels Private Limited | Gujarat 2024-11-08 Under Liquidation
+   --
+   U64631GJ2023PTC103973 Rangoliya Steels India Private Limited | old: - | Gujarat 2023-03-07 Amalgamated
+   --
+
+> Indrayani Healthcare Private Limited
+   U76948MH1992PTC107398 Indrayani Healthcare Private Limited | old: - | Maharashtra 1992-03-08 Active
+   U85430KL1987PTC142059 Indrayani Healthcare Private Limited | old: Quillon Textiles Private Limited | Kerala 1987-12-19 Amalgamated
+   --
+   U24017WB2005PTC127948 Jaldhara Trading Private Limited | old: Indrayani Healthcare Private Limited | West Bengal 2005-06-16 Active
+   U28050GJ2000PTC178227 Rangoliya Chemicals Private Limited | old: Indrayani Healthcare Private Limited | Gujarat 2000-06-03 Under Liquidation
+   --
+   U23979UP2017PTC128770 Indrayani Healthcare India Private Limited | old: - | Uttar Pradesh 2017-03-11 Amalgamated
+   --
+
+> manthan logistics
+   U10578RJ2006PTC147813 Manthan Logistics Private Limited | old: - | Rajasthan 2006-11-19 Active
+   U98736TG2000PTC157129 Manthan Logistics Private Limited | old: Harbourly Trading Pvt Ltd | Telangana 2000-12-05 Active
+   U16488TG1997PTC100685 Manthan Logistics Private Limited | old: Harbourly Electricals Private Limited | Telangana 1997-10-23 Active
+   U41667KA1994PTC104110 Manthan Logistics Private Limited | old: - | Karnataka 1994-04-25 Active
+   U10105KL2018PLC137675 Manthan Logistics Limited | old: - | Kerala 2018-02-17 Amalgamated
+   U36240MH2012PTC125756 Manthan Logistics Private Limited | old: - | Maharashtra 2012-01-07 Amalgamated
+   U42931RJ2008PTC175761 Manthan Logistics India Private Limited | old: - | Rajasthan 2008-06-11 Amalgamated
+   --
+
+> quillon foods
+   U77207UP1990PTC163842 Indrayani Foods Private Limited | old: Quillon Foods Private Limited | Uttar Pradesh 1990-07-20 Amalgamated
+   --
+
+> U16488
+   U16488TG1997PTC100685 Manthan Logistics Private Limited | old: Harbourly Electricals Private Limited | Telangana 1997-10-23 Active
+   --
+
+> TG1997
+   U16488TG1997PTC100685 Manthan Logistics Private Limited | old: Harbourly Electricals Private Limited | Telangana 1997-10-23 Active
+   U84345TG1997PLC146306 Girnar Trading India Limited | old: - | Telangana 1997-03-24 Active
+   U57887TG1997PTC111782 Udayan Textiles India Private Limited | old: - | Telangana 1997-03-01 Active
+   U21607TG1997PTC132743 Parvatiya Packaging Private Limited | old: - | Telangana 1997-10-23 Under Liquidation
+   --
+decision 1: old names whose only current twins have another ending: 24 of 90
+base names with 2+ companies: 177 | mixed Active/not: 125
+base names existing both with and without India: 111
+combos that do not exist now or as old name: 27
+company numbers with 2 random slips not returning exactly the right one: 0 of 600
+{'spelling': 78, 'one_typo': 260, 'two_typos': 260, 'old_name': 90, 'split': 20, 'nonsense': 23}
+likely spellings missed: ['zefirus logistics', 'zefirus infra', 'zefirus packaging'] of 78
+whole-name similarity zefirus infra [(0.53, 'zephyrus infra'), (0.29, 'udayan infra'), (0.29, 'girnar infra')]
+whole-name similarity reliance infra [(0.29, 'rangoliya infra'), (0.27, 'udayan infra'), (0.27, 'girnar infra')]
+whole-name similarity kaveriya agro [(0.45, 'kaveriya infra'), (0.45, 'kaveriya foods'), (0.43, 'kaveriya steels')]
+whole-name similarity zefirus steels [(0.55, 'zephyrus steels'), (0.32, 'udayan steels'), (0.32, 'girnar steels')]
+whole-name similarity reliance steels [(0.32, 'rangoliya steels'), (0.3, 'udayan steels'), (0.3, 'girnar steels')]
+whole-name similarity tata foods [(0.42, 'tarangini foods'), (0.33, 'udayan foods'), (0.33, 'girnar foods')]
+### python3 -I experiments.py
+
+== A. names: is the whole top group the intended base name, and are all its companies there?
+spelling 78 {'right': 75, 'nothing': 3}
+    [('zefirus logistics', 'zephyrus logistics', 'nothing', []), ('zefirus infra', 'zephyrus infra', 'nothing', []), ('zefirus packaging', 'zephyrus packaging', 'nothing', [])]
+one_typo 260 {'right': 260}
+    []
+two_typos 260 {'right': 246, 'nothing': 14}
+    [('bluepeak inxa', 'bluepeak infra', 'nothing', []), ('kaveriya rding', 'kaveriya trading', 'nothing', []), ('ginfr infra', 'girnar infra', 'nothing', []), ('duaan textiles', 'udayan textiles', 'nothing', []), ('manthan nifr', 'manthan infra', 'nothing', []), ('girnar stqes', 'girnar steels', 'nothing', []), ('mantnh foods', 'manthan foods', 'nothing', []), ('bluepeak qofods', 'bluepeak foods', 'nothing', []), ('gcnar textiles', 'girnar textiles', 'nothing', []), ('girnar agw', 'girnar agro', 'nothing', []), ('girnar packiang', 'girnar packaging', 'nothing', []), ('falconry nirfa', 'falconry infra', 'nothing', []), ('udayan fohs', 'udayan foods', 'nothing', []), ('rangoliya azgrl', 'rangoliya agro', 'nothing', [])]
+split 20 {'right': 20}
+    []
+old_name: group in which the right company appears {1: 13, 2: 77}
+nonsense returning something []
+
+== B. the three failures
+zefirus logistics -> [] | wanted [('U43191KA2020PTC101644', 'Zephyrus Logistics Private Limited', 'Karnataka', '2020-02-09', 'Strike Off')]
+zefirus infra -> [] | wanted [('U83705RJ2001PTC109453', 'Zephyrus Infra India Private Limited', 'Rajasthan', '2001-03-01', 'Amalgamated'), ('U96459MH2012PTC137538', 'Zephyrus Infra Private Limited', 'Maharashtra', '2012-01-10', 'Active')]
+zefirus packaging -> [] | wanted [('U34244WB2018PTC120687', 'Zephyrus Packaging India Private Limited', 'West Bengal', '2018-10-07', 'Active')]
+mistakes zefirus/zephyrus 3 | next nearest [(3, 'zephyrus'), (5, 'devgiri'), (5, 'foods'), (5, 'infra')]
+
+== C. company numbers
+fewest plain edits between any two real numbers: 5
+1 mistakes, 3000 tries {'only the right one': 3000}
+2 mistakes, 3000 tries {'only the right one': 2983, 'nothing': 17}
+3 mistakes, 3000 tries {'nothing': 2661, 'only the right one': 339}
+made-up valid-looking numbers: 5000 | returned something: 0
+one digit away, valid-looking, not in list: 600 | returned its neighbour: 600
+invented twin number: typed ...100687 finds {'U16488TG1997PTC100685': 1, 'U16488TG1997PTC100689': 1}
+
+== D. examples
+{'kaveriya': [27, 1], 'agro': [54, 5], 'kaveriya agro': [], 'steels': [61, 7], 'reliance steels': [], 'lotusfield infra': [], 'yashodeep logistics': [1]}
+> manthan logistics private limited
+   U10578RJ2006PTC147813 Manthan Logistics Private Limited Rajasthan 2006-11-19 Active 14600000
+   U98736TG2000PTC157129 Manthan Logistics Private Limited Telangana 2000-12-05 Active 32800000
+   U16488TG1997PTC100685 Manthan Logistics Private Limited Telangana 1997-10-23 Active 42900000
+   U41667KA1994PTC104110 Manthan Logistics Private Limited Karnataka 1994-04-25 Active 600000
+   U36240MH2012PTC125756 Manthan Logistics Private Limited Maharashtra 2012-01-07 Amalgamated 12900000
+   --
+   U42931RJ2008PTC175761 Manthan Logistics India Private Limited Rajasthan 2008-06-11 Amalgamated 11800000
+   --
+   U10105KL2018PLC137675 Manthan Logistics Limited Kerala 2018-02-17 Amalgamated 30300000
+   --
+> kaveriya trading
+   U80190KA2024PTC165760 Kaveriya Trading Private Limited Karnataka 2024-10-02 Active 36700000
+   U36548UP1993PTC155348 Kaveriya Trading Private Limited Uttar Pradesh 1993-05-02 Active 48000000
+   U34950MH2019PTC101370 Kaveriya Trading Private Limited Maharashtra 2019-05-11 Strike Off 8500000
+   U66002MH2011PTC161650 Kaveriya Trading Private Limited Maharashtra 2011-08-08 Under Liquidation 36500000
+   U63583TN2003PTC100274 Kaveriya Trading India Private Limited Tamil Nadu 2003-11-25 Strike Off 10200000
+   U50182KA1985PTC129592 Kaveriya Trading Private Limited Karnataka 1985-04-04 Strike Off 14300000
+   --
+> lotusfield textiles
+   U33655GJ1999PTC105206 Lotusfield Textiles India Private Limited Gujarat 1999-06-18 Active 39700000
+   U95995MH2011PTC125345 Lotusfield Textiles India Private Limited Maharashtra 2011-02-11 Under Liquidation 49200000
+   U37990DL2004PTC118632 Lotusfield Textiles Private Limited Delhi 2004-11-15 Amalgamated 33600000
+   --
+> chandika textiles
+   U48131KA2018PTC181652 Chandika Textiles Private Limited Karnataka 2018-11-04 Active 45300000
+   U39395MH1999PTC101781 Chandika Textiles India Private Limited Maharashtra 1999-12-16 Active 10700000
+   U64234WB1998PTC181515 Chandika Textiles Private Limited West Bengal 1998-01-04 Active 4200000
+   U63241UP2023PTC100000 Chandika Textiles Private Limited Uttar Pradesh 2023-07-22 Strike Off 14200000
+   U70567UP2022PTC176720 Chandika Textiles India Private Limited Uttar Pradesh 2022-05-01 Amalgamated 41100000
+   --
+zefirus [(0.61, 'zephyrus logistics'), (0.53, 'zephyrus infra'), (0.61, 'zephyrus packaging')]
+did-you-mean at 0.5: missing combos 27 -> suggested 11 [('aarohan healthcare', 0.52, 'manthan healthcare'), ('chandika chemicals', 0.52, 'chandika electricals'), ('girnar electricals', 0.5, 'nilgirica electricals'), ('kaveriya healthcare', 0.5, 'sahyadriya healthcare'), ('lotusfield infra', 0.5, 'lotusfield agro'), ('manthan packaging', 0.5, 'aarohan packaging')] | highest (0.52, 'sahyadriya electricals', 'sahyadriya chemicals')
+did-you-mean at 0.5: nonsense, alone and with each trade 299 -> suggested 30 [('tata chemicals', 0.52, 'tarangini chemicals'), ('tata electricals', 0.56, 'tarangini electricals'), ('tata healthcare', 0.54, 'tarangini healthcare'), ('tata logistics', 0.52, 'tarangini logistics'), ('tata packaging', 0.55, 'tarangini packaging'), ('tata software', 0.5, 'tarangini software')] | highest (0.56, 'tarangini electricals', 'tata electricals')
+nonsense + trade returning results 0 []
+mechanical sound swaps on brands: 68 | missed or wrong: []
+### python3 -I followup.py
+full old name typed: (group, is it also a current name) {(1, False): 37, (2, True): 53}
+with ph=f: {'spelling': '78/78', 'one_typo': '260/260', 'two_typos': '246/260'} | nonsense hits [] | pharma []
+missing combos returning anything: 0 of 27

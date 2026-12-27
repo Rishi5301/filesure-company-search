@@ -4,3 +4,7 @@
 !.env.example
 node_modules/
 .next/
+next-env.d.ts
+.vercel/
+*.tsbuildinfo
+__pycache__/

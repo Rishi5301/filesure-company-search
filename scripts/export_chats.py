@@ -33,12 +33,13 @@ def speaker(entry, text, is_teammate):
     """Only messages Claude Code recorded as typed by a person are labelled "User"."""
     kind = (entry.get("origin") or {}).get("kind")
     start = text.lstrip()
-    if kind == "human":
+    # a direct message to an idle teammate has no origin, only this wrapper naming the sender
+    if kind == "human" or (is_teammate and not kind and start.startswith('<teammate-message teammate_id="user">')):
         return "User"
     if kind == "peer" or start.startswith(("<teammate-message", "<agent-message", "Another Claude session sent a message:")):
         return "Message from another agent"
     if is_teammate and not entry.get("isMeta") and not start.startswith("<"):
-        return "User or lead"
+        return "Message from another agent"  # the instructions a helper was started with
     return "Text added by Claude Code"
 
 
@@ -82,7 +83,7 @@ def main():
             continue
         meta = log.with_suffix(".meta.json")
         name = json.loads(meta.read_text()).get("name") if meta.exists() else None
-        title = f"teammate-{name or log.stem}" if log.parent.name == "subagents" else f"lead-{log.stem[:8]}"
+        title = (f"teammate-{name}" if name else f"helper-{log.stem}") if log.parent.name == "subagents" else f"lead-{log.stem[:8]}"
         text = f"# {title}\n\nExported by scripts/export_chats.py from Claude Code's saved conversation.\n\n{body}"
         assert all(m in text for m in mine), f"a user message is missing from {title}"
         assert not any(re.search(p, text) for p, _ in SECRETS), f"a secret is left in {title}"

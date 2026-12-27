@@ -1,0 +1,1187 @@
+{
+ "about": "expected = groups in order; companies inside one group are equally right. [] = no results.",
+ "cases": [
+  {
+   "id": 1,
+   "group": "exact",
+   "typed": "Sahyadriya Logistics Private Limited",
+   "filters": {},
+   "expected": [
+    [
+     "U20696TG2013PTC100959"
+    ]
+   ],
+   "display_order": [
+    "U20696TG2013PTC100959"
+   ],
+   "reason": "Exact name",
+   "note": ""
+  },
+  {
+   "id": 2,
+   "group": "exact",
+   "typed": "Bluepeak Infra India Private Limited",
+   "filters": {},
+   "expected": [
+    [
+     "U20298TN2003PTC150690"
+    ],
+    [
+     "U26441RJ1988PLC100137",
+     "U86225WB2009PTC173706"
+    ]
+   ],
+   "display_order": [
+    "U20298TN2003PTC150690",
+    "U26441RJ1988PLC100137",
+    "U86225WB2009PTC173706"
+   ],
+   "reason": "Exact name; the rest: same name, different ending",
+   "note": ""
+  },
+  {
+   "id": 3,
+   "group": "exact",
+   "typed": "INDRAYANI TEXTILES INDIA PVT. LTD.",
+   "filters": {},
+   "expected": [
+    [
+     "U88166TG2004PTC165212"
+    ],
+    [
+     "U17727GJ1991PTC129455",
+     "U95914UP2005PLC175487"
+    ]
+   ],
+   "display_order": [
+    "U88166TG2004PTC165212",
+    "U17727GJ1991PTC129455",
+    "U95914UP2005PLC175487"
+   ],
+   "reason": "Exact name",
+   "note": "capitals, dots, Pvt and brackets ignored"
+  },
+  {
+   "id": 4,
+   "group": "exact",
+   "typed": "M/s Manthan Logistics (P) Ltd",
+   "filters": {},
+   "expected": [
+    [
+     "U10578RJ2006PTC147813",
+     "U16488TG1997PTC100685",
+     "U36240MH2012PTC125756",
+     "U41667KA1994PTC104110",
+     "U98736TG2000PTC157129"
+    ],
+    [
+     "U42931RJ2008PTC175761"
+    ],
+    [
+     "U10105KL2018PLC137675"
+    ]
+   ],
+   "display_order": [
+    "U10578RJ2006PTC147813",
+    "U98736TG2000PTC157129",
+    "U16488TG1997PTC100685",
+    "U41667KA1994PTC104110",
+    "U36240MH2012PTC125756",
+    "U42931RJ2008PTC175761",
+    "U10105KL2018PLC137675"
+   ],
+   "reason": "Exact name",
+   "note": "M/s and (P) are common on Indian invoices"
+  },
+  {
+   "id": 5,
+   "group": "twins",
+   "typed": "Manthan Logistics Private Limited",
+   "filters": {},
+   "expected": [
+    [
+     "U10578RJ2006PTC147813",
+     "U16488TG1997PTC100685",
+     "U36240MH2012PTC125756",
+     "U41667KA1994PTC104110",
+     "U98736TG2000PTC157129"
+    ],
+    [
+     "U42931RJ2008PTC175761"
+    ],
+    [
+     "U10105KL2018PLC137675"
+    ]
+   ],
+   "display_order": [
+    "U10578RJ2006PTC147813",
+    "U98736TG2000PTC157129",
+    "U16488TG1997PTC100685",
+    "U41667KA1994PTC104110",
+    "U36240MH2012PTC125756",
+    "U42931RJ2008PTC175761",
+    "U10105KL2018PLC137675"
+   ],
+   "reason": "Exact name; 5 companies share it",
+   "note": ""
+  },
+  {
+   "id": 6,
+   "group": "twins",
+   "typed": "manthan logistics",
+   "filters": {},
+   "expected": [
+    [
+     "U10105KL2018PLC137675",
+     "U10578RJ2006PTC147813",
+     "U16488TG1997PTC100685",
+     "U36240MH2012PTC125756",
+     "U41667KA1994PTC104110",
+     "U42931RJ2008PTC175761",
+     "U98736TG2000PTC157129"
+    ]
+   ],
+   "display_order": [
+    "U10578RJ2006PTC147813",
+    "U98736TG2000PTC157129",
+    "U16488TG1997PTC100685",
+    "U41667KA1994PTC104110",
+    "U10105KL2018PLC137675",
+    "U36240MH2012PTC125756",
+    "U42931RJ2008PTC175761"
+   ],
+   "reason": "Same name; 7 equally right",
+   "note": "no ending typed, so endings cannot decide"
+  },
+  {
+   "id": 7,
+   "group": "twins",
+   "typed": "manthan logistics limited",
+   "filters": {},
+   "expected": [
+    [
+     "U10105KL2018PLC137675"
+    ],
+    [
+     "U10578RJ2006PTC147813",
+     "U16488TG1997PTC100685",
+     "U36240MH2012PTC125756",
+     "U41667KA1994PTC104110",
+     "U42931RJ2008PTC175761",
+     "U98736TG2000PTC157129"
+    ]
+   ],
+   "display_order": [
+    "U10105KL2018PLC137675",
+    "U10578RJ2006PTC147813",
+    "U98736TG2000PTC157129",
+    "U16488TG1997PTC100685",
+    "U41667KA1994PTC104110",
+    "U36240MH2012PTC125756",
+    "U42931RJ2008PTC175761"
+   ],
+   "reason": "Exact name first",
+   "note": ""
+  },
+  {
+   "id": 8,
+   "group": "twins",
+   "typed": "manthan logistics india",
+   "filters": {},
+   "expected": [
+    [
+     "U42931RJ2008PTC175761"
+    ],
+    [
+     "U10105KL2018PLC137675",
+     "U10578RJ2006PTC147813",
+     "U16488TG1997PTC100685",
+     "U36240MH2012PTC125756",
+     "U41667KA1994PTC104110",
+     "U98736TG2000PTC157129"
+    ]
+   ],
+   "display_order": [
+    "U42931RJ2008PTC175761",
+    "U10578RJ2006PTC147813",
+    "U98736TG2000PTC157129",
+    "U16488TG1997PTC100685",
+    "U41667KA1994PTC104110",
+    "U10105KL2018PLC137675",
+    "U36240MH2012PTC125756"
+   ],
+   "reason": "Name includes India",
+   "note": ""
+  },
+  {
+   "id": 9,
+   "group": "twins",
+   "typed": "Everline Agro Private Limited",
+   "filters": {},
+   "expected": [
+    [
+     "U55060GJ1987PTC151649",
+     "U97818GJ1987PTC174665"
+    ],
+    [
+     "U86806TN2019PTC176857"
+    ],
+    [
+     "U43122DL1989PTC146854"
+    ]
+   ],
+   "display_order": [
+    "U55060GJ1987PTC151649",
+    "U97818GJ1987PTC174665",
+    "U86806TN2019PTC176857",
+    "U43122DL1989PTC146854"
+   ],
+   "reason": "Exact name; 2 share name, state and year",
+   "note": ""
+  },
+  {
+   "id": 10,
+   "group": "twins",
+   "typed": "vasundhra chemicals",
+   "filters": {},
+   "expected": [
+    [
+     "U24354DL2019PTC133291",
+     "U48857TN2005PTC112741",
+     "U49984TG2022PTC109316",
+     "U83597KA1990PTC155485",
+     "U84360KL2007PTC165897"
+    ]
+   ],
+   "display_order": [
+    "U49984TG2022PTC109316",
+    "U24354DL2019PTC133291",
+    "U84360KL2007PTC165897",
+    "U48857TN2005PTC112741",
+    "U83597KA1990PTC155485"
+   ],
+   "reason": "Same name; 5 equally right, all Active",
+   "note": ""
+  },
+  {
+   "id": 11,
+   "group": "misspelling",
+   "typed": "vasundhara chemicals",
+   "filters": {},
+   "expected": [
+    [
+     "U24354DL2019PTC133291",
+     "U48857TN2005PTC112741",
+     "U49984TG2022PTC109316",
+     "U83597KA1990PTC155485",
+     "U84360KL2007PTC165897"
+    ]
+   ],
+   "display_order": [
+    "U49984TG2022PTC109316",
+    "U24354DL2019PTC133291",
+    "U84360KL2007PTC165897",
+    "U48857TN2005PTC112741",
+    "U83597KA1990PTC155485"
+   ],
+   "reason": "Close spelling: Vasundhra",
+   "note": ""
+  },
+  {
+   "id": 12,
+   "group": "misspelling",
+   "typed": "kaveri trading",
+   "filters": {},
+   "expected": [
+    [
+     "U34950MH2019PTC101370",
+     "U36548UP1993PTC155348",
+     "U50182KA1985PTC129592",
+     "U63583TN2003PTC100274",
+     "U66002MH2011PTC161650",
+     "U80190KA2024PTC165760"
+    ]
+   ],
+   "display_order": [
+    "U80190KA2024PTC165760",
+    "U36548UP1993PTC155348",
+    "U34950MH2019PTC101370",
+    "U66002MH2011PTC161650",
+    "U63583TN2003PTC100274",
+    "U50182KA1985PTC129592"
+   ],
+   "reason": "Close spelling: Kaveriya",
+   "note": ""
+  },
+  {
+   "id": 13,
+   "group": "misspelling",
+   "typed": "lotus textiles",
+   "filters": {},
+   "expected": [
+    [
+     "U33655GJ1999PTC105206",
+     "U37990DL2004PTC118632",
+     "U95995MH2011PTC125345"
+    ]
+   ],
+   "display_order": [
+    "U33655GJ1999PTC105206",
+    "U95995MH2011PTC125345",
+    "U37990DL2004PTC118632"
+   ],
+   "reason": "Name starts with lotus",
+   "note": ""
+  },
+  {
+   "id": 14,
+   "group": "misspelling",
+   "typed": "orchid steels",
+   "filters": {},
+   "expected": [
+    [
+     "U15686MH2006PTC150827",
+     "U49057GJ2016PTC151238",
+     "U54312TN2010PTC179460",
+     "U75793GJ2012PTC153156"
+    ]
+   ],
+   "display_order": [
+    "U49057GJ2016PTC151238",
+    "U54312TN2010PTC179460",
+    "U15686MH2006PTC150827",
+    "U75793GJ2012PTC153156"
+   ],
+   "reason": "Name starts with orchid",
+   "note": ""
+  },
+  {
+   "id": 15,
+   "group": "misspelling",
+   "typed": "mantan logistcs pvt ltd",
+   "filters": {},
+   "expected": [
+    [
+     "U10578RJ2006PTC147813",
+     "U16488TG1997PTC100685",
+     "U36240MH2012PTC125756",
+     "U41667KA1994PTC104110",
+     "U98736TG2000PTC157129"
+    ],
+    [
+     "U42931RJ2008PTC175761"
+    ],
+    [
+     "U10105KL2018PLC137675"
+    ]
+   ],
+   "display_order": [
+    "U10578RJ2006PTC147813",
+    "U98736TG2000PTC157129",
+    "U16488TG1997PTC100685",
+    "U41667KA1994PTC104110",
+    "U36240MH2012PTC125756",
+    "U42931RJ2008PTC175761",
+    "U10105KL2018PLC137675"
+   ],
+   "reason": "Close spelling: Manthan Logistics",
+   "note": "both words wrong"
+  },
+  {
+   "id": 16,
+   "group": "misspelling",
+   "typed": "bluepeak indra",
+   "filters": {},
+   "expected": [
+    [
+     "U20298TN2003PTC150690",
+     "U26441RJ1988PLC100137",
+     "U86225WB2009PTC173706"
+    ]
+   ],
+   "display_order": [
+    "U20298TN2003PTC150690",
+    "U26441RJ1988PLC100137",
+    "U86225WB2009PTC173706"
+   ],
+   "reason": "Close spelling: Infra",
+   "note": "indra is one letter from both Infra and India"
+  },
+  {
+   "id": 17,
+   "group": "misspelling",
+   "typed": "harborly electricals",
+   "filters": {},
+   "expected": [
+    [
+     "U35672MH2006PTC114659",
+     "U51316GJ2005PLC151786",
+     "U53661WB1995PLC121783",
+     "U78609RJ2019PTC145210"
+    ],
+    [
+     "U16488TG1997PTC100685",
+     "U24342WB1990PLC180556",
+     "U80635KL2019PTC169733"
+    ]
+   ],
+   "display_order": [
+    "U78609RJ2019PTC145210",
+    "U35672MH2006PTC114659",
+    "U51316GJ2005PLC151786",
+    "U53661WB1995PLC121783",
+    "U80635KL2019PTC169733",
+    "U16488TG1997PTC100685",
+    "U24342WB1990PLC180556"
+   ],
+   "reason": "Close spelling: Harbourly; old names after",
+   "note": ""
+  },
+  {
+   "id": 18,
+   "group": "misspelling",
+   "typed": "zefirus infra",
+   "filters": {},
+   "expected": [],
+   "display_order": [],
+   "reason": "No match",
+   "note": "KNOWN MISS under recommended rules: three letters away from Zephyrus. See decision 5"
+  },
+  {
+   "id": 19,
+   "group": "word order",
+   "typed": "logistics manthan",
+   "filters": {},
+   "expected": [
+    [
+     "U10105KL2018PLC137675",
+     "U10578RJ2006PTC147813",
+     "U16488TG1997PTC100685",
+     "U36240MH2012PTC125756",
+     "U41667KA1994PTC104110",
+     "U42931RJ2008PTC175761",
+     "U98736TG2000PTC157129"
+    ]
+   ],
+   "display_order": [
+    "U10578RJ2006PTC147813",
+    "U98736TG2000PTC157129",
+    "U16488TG1997PTC100685",
+    "U41667KA1994PTC104110",
+    "U10105KL2018PLC137675",
+    "U36240MH2012PTC125756",
+    "U42931RJ2008PTC175761"
+   ],
+   "reason": "Same words, order ignored",
+   "note": ""
+  },
+  {
+   "id": 20,
+   "group": "old name",
+   "typed": "Everline Foods Pvt Ltd",
+   "filters": {},
+   "expected": [
+    [
+     "U91543WB1991PTC100411"
+    ]
+   ],
+   "display_order": [
+    "U91543WB1991PTC100411"
+   ],
+   "reason": "Formerly Everline Foods Pvt Ltd",
+   "note": "no current company has this name"
+  },
+  {
+   "id": 21,
+   "group": "old name",
+   "typed": "quillon foods",
+   "filters": {},
+   "expected": [
+    [
+     "U77207UP1990PTC163842"
+    ]
+   ],
+   "display_order": [
+    "U77207UP1990PTC163842"
+   ],
+   "reason": "Old name matches",
+   "note": "must NOT return U91543WB1991PTC100411: Quillon is in its current name, Foods in its old one"
+  },
+  {
+   "id": 22,
+   "group": "old name",
+   "typed": "Indrayani Healthcare Private Limited",
+   "filters": {},
+   "expected": [
+    [
+     "U76948MH1992PTC107398",
+     "U85430KL1987PTC142059"
+    ],
+    [
+     "U24017WB2005PTC127948",
+     "U28050GJ2000PTC178227"
+    ],
+    [
+     "U23979UP2017PTC128770"
+    ]
+   ],
+   "display_order": [
+    "U76948MH1992PTC107398",
+    "U85430KL1987PTC142059",
+    "U24017WB2005PTC127948",
+    "U28050GJ2000PTC178227",
+    "U23979UP2017PTC128770"
+   ],
+   "reason": "Old name of two companies",
+   "note": ""
+  },
+  {
+   "id": 23,
+   "group": "old name",
+   "typed": "sahyadria software",
+   "filters": {},
+   "expected": [
+    [
+     "U15686MH2006PTC150827"
+    ]
+   ],
+   "display_order": [
+    "U15686MH2006PTC150827"
+   ],
+   "reason": "Close spelling of an old name",
+   "note": ""
+  },
+  {
+   "id": 24,
+   "group": "current and old",
+   "typed": "Harbourly Electricals Private Limited",
+   "filters": {},
+   "expected": [
+    [
+     "U78609RJ2019PTC145210"
+    ],
+    [
+     "U16488TG1997PTC100685",
+     "U80635KL2019PTC169733"
+    ],
+    [
+     "U35672MH2006PTC114659"
+    ],
+    [
+     "U51316GJ2005PLC151786",
+     "U53661WB1995PLC121783"
+    ],
+    [
+     "U24342WB1990PLC180556"
+    ]
+   ],
+   "display_order": [
+    "U78609RJ2019PTC145210",
+    "U80635KL2019PTC169733",
+    "U16488TG1997PTC100685",
+    "U35672MH2006PTC114659",
+    "U51316GJ2005PLC151786",
+    "U53661WB1995PLC121783",
+    "U24342WB1990PLC180556"
+   ],
+   "reason": "Exact name first, then formerly this name",
+   "note": ""
+  },
+  {
+   "id": 25,
+   "group": "current and old",
+   "typed": "harbourly electricals",
+   "filters": {},
+   "expected": [
+    [
+     "U35672MH2006PTC114659",
+     "U51316GJ2005PLC151786",
+     "U53661WB1995PLC121783",
+     "U78609RJ2019PTC145210"
+    ],
+    [
+     "U16488TG1997PTC100685",
+     "U24342WB1990PLC180556",
+     "U80635KL2019PTC169733"
+    ]
+   ],
+   "display_order": [
+    "U78609RJ2019PTC145210",
+    "U35672MH2006PTC114659",
+    "U51316GJ2005PLC151786",
+    "U53661WB1995PLC121783",
+    "U80635KL2019PTC169733",
+    "U16488TG1997PTC100685",
+    "U24342WB1990PLC180556"
+   ],
+   "reason": "Current names, then old names",
+   "note": ""
+  },
+  {
+   "id": 26,
+   "group": "current and old",
+   "typed": "Vasundhra Packaging Private Limited",
+   "filters": {},
+   "expected": [
+    [
+     "U92931MH1996PTC131647"
+    ],
+    [
+     "U89670UP1998PTC167541"
+    ],
+    [
+     "U86806TN2019PTC176857"
+    ],
+    [
+     "U86586MH2014PLC102740"
+    ]
+   ],
+   "display_order": [
+    "U92931MH1996PTC131647",
+    "U89670UP1998PTC167541",
+    "U86806TN2019PTC176857",
+    "U86586MH2014PLC102740"
+   ],
+   "reason": "Exact name first, then formerly this name",
+   "note": ""
+  },
+  {
+   "id": 27,
+   "group": "current and old",
+   "typed": "Rangoliya Steels Private Limited",
+   "filters": {},
+   "expected": [
+    [
+     "U15726GJ2024PTC157266",
+     "U36548UP1993PTC155348",
+     "U49853GJ1988PTC142196"
+    ],
+    [
+     "U64631GJ2023PTC103973"
+    ]
+   ],
+   "display_order": [
+    "U36548UP1993PTC155348",
+    "U49853GJ1988PTC142196",
+    "U15726GJ2024PTC157266",
+    "U64631GJ2023PTC103973"
+   ],
+   "reason": "Exact old name of several companies",
+   "note": "the case behind decision 1"
+  },
+  {
+   "id": 28,
+   "group": "company number",
+   "typed": "U16488TG1997PTC100685",
+   "filters": {},
+   "expected": [
+    [
+     "U16488TG1997PTC100685"
+    ]
+   ],
+   "display_order": [
+    "U16488TG1997PTC100685"
+   ],
+   "reason": "Exact company number",
+   "note": ""
+  },
+  {
+   "id": 29,
+   "group": "company number",
+   "typed": "cin: u16488 tg1997 ptc100685",
+   "filters": {},
+   "expected": [
+    [
+     "U16488TG1997PTC100685"
+    ]
+   ],
+   "display_order": [
+    "U16488TG1997PTC100685"
+   ],
+   "reason": "Exact company number",
+   "note": "case, spaces and the label ignored"
+  },
+  {
+   "id": 30,
+   "group": "company number",
+   "typed": "U16488TG1997PTC10O658",
+   "filters": {},
+   "expected": [
+    [
+     "U16488TG1997PTC100685"
+    ]
+   ],
+   "display_order": [
+    "U16488TG1997PTC100685"
+   ],
+   "reason": "2 characters differ from what you typed",
+   "note": "letter O for zero, and the last two digits swapped (a swap counts as one mistake)"
+  },
+  {
+   "id": 31,
+   "group": "company number",
+   "typed": "100685",
+   "filters": {},
+   "expected": [
+    [
+     "U16488TG1997PTC100685"
+    ]
+   ],
+   "display_order": [
+    "U16488TG1997PTC100685"
+   ],
+   "reason": "Company number contains 100685",
+   "note": "last six digits are unique"
+  },
+  {
+   "id": 32,
+   "group": "company number",
+   "typed": "U16488",
+   "filters": {},
+   "expected": [
+    [
+     "U16488TG1997PTC100685"
+    ]
+   ],
+   "display_order": [
+    "U16488TG1997PTC100685"
+   ],
+   "reason": "Company number starts with U16488",
+   "note": ""
+  },
+  {
+   "id": 33,
+   "group": "company number",
+   "typed": "TG1997",
+   "filters": {},
+   "expected": [
+    [
+     "U16488TG1997PTC100685",
+     "U21607TG1997PTC132743",
+     "U57887TG1997PTC111782",
+     "U84345TG1997PLC146306"
+    ]
+   ],
+   "display_order": [
+    "U16488TG1997PTC100685",
+    "U84345TG1997PLC146306",
+    "U57887TG1997PTC111782",
+    "U21607TG1997PTC132743"
+   ],
+   "reason": "Company number contains TG1997",
+   "note": ""
+  },
+  {
+   "id": 34,
+   "group": "company number",
+   "typed": "U16488TG1997PTC999999",
+   "filters": {},
+   "expected": [],
+   "display_order": [],
+   "reason": "No company with this number",
+   "note": "must not guess a neighbour"
+  },
+  {
+   "id": 35,
+   "group": "company number",
+   "typed": "2012",
+   "filters": {},
+   "expected": [],
+   "display_order": [],
+   "reason": "Too short: type at least 5 characters of the number",
+   "note": "2012 is inside 15 numbers"
+  },
+  {
+   "id": 36,
+   "group": "split or joined",
+   "typed": "blue peak infra",
+   "filters": {},
+   "expected": [
+    [
+     "U20298TN2003PTC150690",
+     "U26441RJ1988PLC100137",
+     "U86225WB2009PTC173706"
+    ]
+   ],
+   "display_order": [
+    "U20298TN2003PTC150690",
+    "U26441RJ1988PLC100137",
+    "U86225WB2009PTC173706"
+   ],
+   "reason": "Same letters, different spacing",
+   "note": ""
+  },
+  {
+   "id": 37,
+   "group": "split or joined",
+   "typed": "manthanlogistics",
+   "filters": {},
+   "expected": [
+    [
+     "U10105KL2018PLC137675",
+     "U10578RJ2006PTC147813",
+     "U16488TG1997PTC100685",
+     "U36240MH2012PTC125756",
+     "U41667KA1994PTC104110",
+     "U42931RJ2008PTC175761",
+     "U98736TG2000PTC157129"
+    ]
+   ],
+   "display_order": [
+    "U10578RJ2006PTC147813",
+    "U98736TG2000PTC157129",
+    "U16488TG1997PTC100685",
+    "U41667KA1994PTC104110",
+    "U10105KL2018PLC137675",
+    "U36240MH2012PTC125756",
+    "U42931RJ2008PTC175761"
+   ],
+   "reason": "Same letters, different spacing",
+   "note": ""
+  },
+  {
+   "id": 38,
+   "group": "too vague",
+   "typed": "kaveriya",
+   "filters": {},
+   "expected": [
+    [
+     "U10886GJ2013PTC147128",
+     "U25734RJ2017PTC138634",
+     "U27588WB2018PTC134387",
+     "U34950MH2019PTC101370",
+     "U35034KL2015PTC174939",
+     "U36548UP1993PTC155348",
+     "U42967DL2009PTC114248",
+     "U47388UP2007PTC163294",
+     "U50182KA1985PTC129592",
+     "U52577TN2024PLC110412",
+     "U55876TG1990PTC102192",
+     "U60724RJ2023PTC142470",
+     "U62755UP2012PTC104658",
+     "U63232DL2013PTC153293",
+     "U63583TN2003PTC100274",
+     "U66002MH2011PTC161650",
+     "U70639DL1991PTC135620",
+     "U73928TG1996PTC176035",
+     "U80190KA2024PTC165760",
+     "U83575UP2009PTC143840",
+     "U86838GJ2023PLC122194",
+     "U90039GJ1989PTC135757",
+     "U92650GJ2013PTC156307",
+     "U93910KA2020PTC106165",
+     "U96193UP2022PTC161239",
+     "U97471DL1989PTC129044",
+     "U97756TG1995PTC164390"
+    ],
+    [
+     "U58638TG1987PTC139867"
+    ]
+   ],
+   "display_order": [
+    "U52577TN2024PLC110412",
+    "U80190KA2024PTC165760",
+    "U96193UP2022PTC161239",
+    "U93910KA2020PTC106165",
+    "U27588WB2018PTC134387",
+    "U25734RJ2017PTC138634",
+    "U92650GJ2013PTC156307",
+    "U10886GJ2013PTC147128",
+    "U62755UP2012PTC104658",
+    "U83575UP2009PTC143840",
+    "U42967DL2009PTC114248",
+    "U36548UP1993PTC155348",
+    "U86838GJ2023PLC122194",
+    "U60724RJ2023PTC142470",
+    "U34950MH2019PTC101370",
+    "U35034KL2015PTC174939",
+    "U63232DL2013PTC153293",
+    "U66002MH2011PTC161650",
+    "U47388UP2007PTC163294",
+    "U63583TN2003PTC100274",
+    "U73928TG1996PTC176035",
+    "U97756TG1995PTC164390",
+    "U70639DL1991PTC135620",
+    "U55876TG1990PTC102192",
+    "U90039GJ1989PTC135757",
+    "U97471DL1989PTC129044",
+    "U50182KA1985PTC129592",
+    "U58638TG1987PTC139867"
+   ],
+   "reason": "Name contains Kaveriya; add another word",
+   "note": ""
+  },
+  {
+   "id": 39,
+   "group": "too vague",
+   "typed": "infra",
+   "filters": {},
+   "expected": [
+    [
+     "U15596KL1997PTC121646",
+     "U15661DL1994PTC133428",
+     "U16838UP1988PTC132195",
+     "U17190UP2011PTC141922",
+     "U18004TN2023PTC141237",
+     "U20298TN2003PTC150690",
+     "U25671UP2001PTC181378",
+     "U26441RJ1988PLC100137",
+     "U32504WB1995PTC124934",
+     "U32719MH1985PTC157951",
+     "U35034KL2015PTC174939",
+     "U35128RJ1992PTC135346",
+     "U36166RJ1988PTC115755",
+     "U37212GJ2018PTC123701",
+     "U38567GJ1992PLC181104",
+     "U42967DL2009PTC114248",
+     "U49277UP1986PTC128222",
+     "U49388TG1992PTC168363",
+     "U51131TN2014PTC120550",
+     "U54583KL1989PTC164527",
+     "U57268TN2013PTC125482",
+     "U60298KA1989PTC177542",
+     "U61553KL1999PLC166719",
+     "U63509RJ2008PTC123427",
+     "U64138RJ2006PTC166034",
+     "U64183RJ1994PLC104521",
+     "U66670GJ2020PTC123564",
+     "U67404TN1997PTC113974",
+     "U67470KL2012PTC111371",
+     "U68991MH2022PTC109179",
+     "U69598RJ2010PLC116577",
+     "U70324KL1998PTC122057",
+     "U71702UP2017PLC170144",
+     "U75355DL2019PLC103562",
+     "U77062UP1999PTC146443",
+     "U81469RJ2021PTC179734",
+     "U81513WB1996PTC161102",
+     "U82246UP1986PTC110960",
+     "U82332DL2012PLC122879",
+     "U83705RJ2001PTC109453",
+     "U86225WB2009PTC173706",
+     "U94425RJ1996PTC134250",
+     "U94447TG1988PTC117947",
+     "U96072WB1993PTC127811",
+     "U96459MH2012PTC137538",
+     "U97378DL2011PLC116166",
+     "U99924WB1995PTC116988"
+    ],
+    [
+     "U21877DL1996PLC154115",
+     "U32547RJ2023PTC168911",
+     "U60724RJ2023PTC142470",
+     "U72868GJ2008PLC181926"
+    ]
+   ],
+   "display_order": [
+    "U68991MH2022PTC109179",
+    "U81469RJ2021PTC179734",
+    "U75355DL2019PLC103562",
+    "U71702UP2017PLC170144",
+    "U57268TN2013PTC125482",
+    "U67470KL2012PTC111371",
+    "U82332DL2012PLC122879",
+    "U96459MH2012PTC137538",
+    "U97378DL2011PLC116166",
+    "U17190UP2011PTC141922",
+    "U69598RJ2010PLC116577",
+    "U42967DL2009PTC114248",
+    "U20298TN2003PTC150690",
+    "U25671UP2001PTC181378",
+    "U61553KL1999PLC166719",
+    "U77062UP1999PTC146443",
+    "U70324KL1998PTC122057",
+    "U67404TN1997PTC113974",
+    "U15596KL1997PTC121646",
+    "U81513WB1996PTC161102",
+    "U99924WB1995PTC116988",
+    "U64183RJ1994PLC104521",
+    "U96072WB1993PTC127811",
+    "U35128RJ1992PTC135346",
+    "U38567GJ1992PLC181104",
+    "U60298KA1989PTC177542",
+    "U26441RJ1988PLC100137",
+    "U94447TG1988PTC117947",
+    "U49277UP1986PTC128222",
+    "U18004TN2023PTC141237",
+    "U66670GJ2020PTC123564",
+    "U37212GJ2018PTC123701",
+    "U35034KL2015PTC174939",
+    "U51131TN2014PTC120550",
+    "U86225WB2009PTC173706",
+    "U63509RJ2008PTC123427",
+    "U64138RJ2006PTC166034",
+    "U83705RJ2001PTC109453",
+    "U94425RJ1996PTC134250",
+    "U32504WB1995PTC124934",
+    "U15661DL1994PTC133428",
+    "U49388TG1992PTC168363",
+    "U54583KL1989PTC164527",
+    "U16838UP1988PTC132195",
+    "U36166RJ1988PTC115755",
+    "U82246UP1986PTC110960",
+    "U32719MH1985PTC157951",
+    "U32547RJ2023PTC168911",
+    "U21877DL1996PLC154115",
+    "U60724RJ2023PTC142470",
+    "U72868GJ2008PLC181926"
+   ],
+   "reason": "Name contains Infra; add another word",
+   "note": "must not bring in India"
+  },
+  {
+   "id": 40,
+   "group": "too vague",
+   "typed": "manthan india",
+   "filters": {},
+   "expected": [
+    [
+     "U26690KA2015PTC119043",
+     "U34593KL2000PTC177268",
+     "U42931RJ2008PTC175761",
+     "U48518UP2016PTC119591",
+     "U51297DL1992PTC123016",
+     "U54469UP2010PTC140552",
+     "U56060KL2000PTC130277",
+     "U68654KA1998PTC165486",
+     "U70026RJ2018PTC132469",
+     "U87474KA2021PLC101918"
+    ],
+    [
+     "U10105KL2018PLC137675",
+     "U10578RJ2006PTC147813",
+     "U10977TN1991PTC108083",
+     "U16289UP1994PTC163157",
+     "U16488TG1997PTC100685",
+     "U25695RJ1996PTC134524",
+     "U36240MH2012PTC125756",
+     "U38567GJ1992PLC181104",
+     "U41667KA1994PTC104110",
+     "U45539WB2009PTC110138",
+     "U48178TN2017PTC155211",
+     "U52047DL1997PTC143977",
+     "U64626RJ1994PTC147539",
+     "U67404TN1997PTC113974",
+     "U70324KL1998PTC122057",
+     "U98736TG2000PTC157129",
+     "U98838TN2007PTC117673"
+    ],
+    [
+     "U42594TN2009PTC114933",
+     "U43087GJ2000PTC156444",
+     "U44070UP2023PTC172199",
+     "U55060GJ1987PTC151649",
+     "U56181UP1985PTC179871",
+     "U60724RJ2023PTC142470"
+    ]
+   ],
+   "display_order": [
+    "U70026RJ2018PTC132469",
+    "U48518UP2016PTC119591",
+    "U26690KA2015PTC119043",
+    "U68654KA1998PTC165486",
+    "U51297DL1992PTC123016",
+    "U87474KA2021PLC101918",
+    "U54469UP2010PTC140552",
+    "U42931RJ2008PTC175761",
+    "U34593KL2000PTC177268",
+    "U56060KL2000PTC130277",
+    "U10578RJ2006PTC147813",
+    "U98736TG2000PTC157129",
+    "U70324KL1998PTC122057",
+    "U67404TN1997PTC113974",
+    "U16488TG1997PTC100685",
+    "U52047DL1997PTC143977",
+    "U25695RJ1996PTC134524",
+    "U64626RJ1994PTC147539",
+    "U16289UP1994PTC163157",
+    "U41667KA1994PTC104110",
+    "U38567GJ1992PLC181104",
+    "U10977TN1991PTC108083",
+    "U10105KL2018PLC137675",
+    "U48178TN2017PTC155211",
+    "U36240MH2012PTC125756",
+    "U45539WB2009PTC110138",
+    "U98838TN2007PTC117673",
+    "U44070UP2023PTC172199",
+    "U60724RJ2023PTC142470",
+    "U42594TN2009PTC114933",
+    "U43087GJ2000PTC156444",
+    "U55060GJ1987PTC151649",
+    "U56181UP1985PTC179871"
+   ],
+   "reason": "Name contains Manthan and India",
+   "note": ""
+  },
+  {
+   "id": 41,
+   "group": "too vague",
+   "typed": "pvt ltd",
+   "filters": {},
+   "expected": [],
+   "display_order": [],
+   "reason": "Almost every name ends like this; type the main name",
+   "note": ""
+  },
+  {
+   "id": 42,
+   "group": "no match",
+   "typed": "kaveriya agro",
+   "filters": {},
+   "expected": [],
+   "display_order": [],
+   "reason": "No match; offer a search for kaveriya or agro",
+   "note": "both words exist, never together"
+  },
+  {
+   "id": 43,
+   "group": "no match",
+   "typed": "reliance steels",
+   "filters": {},
+   "expected": [],
+   "display_order": [],
+   "reason": "No match; offer a search for steels",
+   "note": "reliance is unknown"
+  },
+  {
+   "id": 44,
+   "group": "no match",
+   "typed": "asdfgh",
+   "filters": {},
+   "expected": [],
+   "display_order": [],
+   "reason": "No match",
+   "note": ""
+  },
+  {
+   "id": 45,
+   "group": "filters",
+   "typed": "manthan logistics",
+   "filters": {
+    "state": "Kerala"
+   },
+   "expected": [
+    [
+     "U10105KL2018PLC137675"
+    ]
+   ],
+   "display_order": [
+    "U10105KL2018PLC137675"
+   ],
+   "reason": "Same name",
+   "note": ""
+  },
+  {
+   "id": 46,
+   "group": "filters",
+   "typed": "bluepeak infra",
+   "filters": {
+    "state": "Kerala"
+   },
+   "expected": [],
+   "display_order": [],
+   "reason": "Hidden by filter: 3 companies match in other states",
+   "note": ""
+  }
+ ]
+}

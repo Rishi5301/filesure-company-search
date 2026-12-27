@@ -62,7 +62,7 @@ Users:
 Search:
 
 3. "Pvt Ltd"/"Private Limited", brackets, capitals and punctuation don't affect whether a company is found, but can help rank near-twins.
-4. Exact matches first, then close spellings. Current names rank above old names, and old-name matches are labelled. (Confirmed by the user.)
+4. Exact matches first, then close spellings. Current names rank above old names when both match equally closely, and old-name matches are labelled. An exact old name ranks above a current name that is only similar. (Confirmed by the user, narrowed by them on 27 Dec 2026.) Example: `Rangoliya Steels Private Limited` shows the three companies formerly called exactly that, then Rangoliya Steels India Private Limited.
 5. When several companies fit equally well, show them all instead of guessing.
 6. Inactive companies stay visible with a clear status.
 7. Nonsense returns "no match", not weak guesses. If only the filters hide a match, say so.
@@ -94,6 +94,34 @@ Scope:
   - Before designing, the designer researches FileSure's website and a few relevant competitors with Playwright. The findings are discussed with the user before a design direction is chosen.
   - The search engineer later evaluates the ranking against simpler baselines on the actual dataset, with numbers. The method is to be discussed separately.
   - One meaningful commit per phase, each only after the user approves it.
+  - Keep in focus people who know only the brand or part of the registered name, and how they tell similarly named companies apart. Search experiences outside this field may be used for inspiration.
+
+**Ranking rules (decided by the user with the search engineer, 27 Dec 2026):**
+
+1. An exact old name ranks above a current name that is only similar. If both are exact, the current name comes first and old-name matches are clearly labelled.
+2. When only some of the typed words match, say there is no exact match and offer alternative searches built from the recognised words, so nobody reaches a dead end.
+3. When textual relevance is genuinely equal: Active first, then most recently incorporated, then company number, ascending, as the fixed final tie-breaker.
+4. "India" is a meaningful word in a name, with a small penalty when the user leaves it out. This only changes the order: every matching company is still found. Accepted cost: for 19 of the 260 base names a closed company moves above an active one.
+5. Sound-alike spellings use one strict general rule: common variations count as the same (ee/i, oo/u, w/v, ph/f, dh/d, double letters), then one more mistake is allowed. Sound matches rank below ordinary typos. It replaced a narrower "ph" = "f" rule that was fitted to our own test. Evidence is in `analysis/benchmark/`.
+6. Similar names appear as one group (all 7 Manthan Logistics), saying how many share the exact registered name (5). The facts that tell them apart are visible without extra clicks. For brand-only searches, groups are ordered by number of matching companies, suggested words follow the same order, and each count equals what the user sees after clicking.
+7. Close company numbers: say "No exact match found for this company number", show possible matches separately with the differences highlighted, and never open a company automatically. Never say that no company has the number, because we only know our own dataset.
+
+8. A year or state typed with a name is a ranking hint: matching companies come first, the page says why, and the rest stay visible. Filters the user selects always take precedence. (The user chose this over ignoring the extra fact: people should not have to scan for something they already told us. Name + year picks out 495 of the 517 companies that share a base name.) An old-name match may come above current names when the typed year or state fits only that company, for example `harbourly electricals kerala`.
+9. Wording for part of a company number: "Company numbers containing 'TG1997'", and "Type at least 5 characters of the company number".
+
+**Benchmark (requested by the user):** keep the experiment scripts in `analysis/benchmark/`, with fixed random seeds, independent test searches and suitable metrics. The current results are the baseline, to be compared later with the PostgreSQL version. All ranking rules above are now settled.
+
+**Design direction (decided by the user with the designer, 27 Dec 2026):**
+
+- Laptop: a comparison list with the facts in columns. Phone: stacked rows with the same facts. Suggested next words are optional, never a required step.
+- Most prominent facts: incorporation date, state and company number, which is the unique identifier.
+- The complete registered name is visible on every result, even inside a group. Differences between similar companies stand out without visual noise.
+- Do not say "Best match". Say why a result comes first, for example "Matches your search year".
+- A typed year or state decides what comes first even if that company is closed (Amalgamated in the 2012 example).
+- The layout must adapt to one result and to several groups.
+- Order of work: low-fidelity wireframes of four screens (empty search, results, no match, company page) on laptop and phone with real records, then the user's review, then colour and polish.
+
+**Current holds (from the user):** production database changes and every commit need the user's approval. The user enters credentials.
 
 **Database operations (approved by the user, 27 Dec 2026):**
 
@@ -101,6 +129,71 @@ Scope:
 - Migrations: numbered SQL files run with `node-pg-migrate` over the direct (unpooled) address, development first.
 - Import: one command that validates every row, then loads in a single transaction keyed on `company_number` and rebuilds the word table. Safe to rerun; a failure leaves the old data in place.
 - Environments: Neon branch `production` for the live site, `development` for local work and Vercel previews, and a temporary PostgreSQL for automated tests.
+
+**First wireframe review (decided by the user, 27 Dec 2026):**
+
+- Keep the overall comparison structure on laptop and phone.
+- Manthan Logistics results: stop repeating the company count and the year explanation, but keep that five companies share the exact registered name.
+- Phone: less space above the first company name, without hurting readability or touch targets.
+- Make it clearer that each result opens a details page.
+- An old name shown only as background must look different from an old name that caused the match.
+- Disclaimer: something like "Demo dataset · 600 companies", with a clear statement elsewhere that the companies are fictional.
+- Add the missing low-fidelity states: approximate company numbers, old-name searches, conflicting state or year, applied filters, loading, errors, input validation.
+- Everything stays in Figma. The user reviews the updated wireframes before high fidelity or any frontend code.
+- Figma refuses our calls (Starter plan). The full screen text is in `docs/wireframes-v2.md`; the other Figma connector the user tried has reached its limit too. See the second review below.
+
+**Second wireframe review (decided by the user, 27 Dec 2026):**
+
+- Approved: an exact company number shows one result without opening it, one choice per filter, all 28 `kaveriya` and all 52 `kerala` companies on phones without pagination, and symbols alone act like an empty search. Wording not marked Decided was not mentioned and stays open.
+- Long lists on phones: filters stay within reach without scrolling back to the top, through a compact sticky control.
+- Historical searches count both kinds, for example "4 current-name matches · 3 previous-name matches".
+- Say explicitly when a company number matches exactly, show several equally close numbers as equals, and confirm when a number is copied.
+- Temporary HTML/CSS wireframes, outside this repository and separate from production code. Existing Figma work stays intact. First batch: similar names, historical matches, grouped results and company details, on desktop and phone. The user reviews these before other variations are drawn.
+
+**Third review (decided by the user, 28 Dec 2026):**
+
+- Filter choices with no results stay visible but disabled, with their count shown. A filter that is already selected can always be cleared. States and statuses are alphabetical.
+- The page says "previous name", never "old name".
+- Equally close company numbers use clearly labelled fictional examples, in wireframes and test fixtures only, never in the application dataset.
+- The copy confirmation is accessible to screen readers and does not move the content around it.
+- Layouts of the first four screens are still under review. High fidelity and production frontend stay on hold; the remaining low-fidelity states may be drawn.
+- A typed beginning of a word (`ma` for Manthan) is a prefix match, not a spelling correction.
+- A bounded, read-only performance test on the Neon development database is allowed. Credential checks cover only project files, Git history and the exported chats, and report type and location, never values.
+- When the commit is approved, push straight to `main`.
+
+**Layouts approved, frontend started (decided by the user, 28 Dec 2026):**
+
+- The layout direction of the four core screens is approved. Final visual design and frontend are built together in code, without waiting for Figma. The wireframes stay outside this repository as a reference.
+- One branch, `main`, and no preview branch. The placeholder page is fine for now. Commits after the database and search phase need approval again.
+- Fix the layout between phone and laptop: at 768 px the columns do not fit. Check the longest names, full company numbers and "Under Liquidation" on narrow phones, and never cut information.
+- Wording: "No exact match found for this company number" when there are close candidates; "No match found for this company number" when there are none; "1 matching company is hidden by your filters" instead of "0 of 1 company"; mention the full dataset when explaining identical names while a filter is on.
+- Visual direction: comparison structure, Geist, FileSure's verified visual identity; polished, with subtle feedback, accessible status colours and clear hierarchy. Creative freedom within that.
+- Test with Playwright at 320, 390, 768, 1024 and 1440 px: keyboard, long searches, filters, previous names, close company numbers, loading and errors.
+- The user reviews real browser screenshots of the first search and results screens before the rest is finished.
+- Documentation keeps implementation consistency apart from search accuracy. Once the site has a database, measure the no-match search and its round trips before deciding on more optimisation.
+
+**How search and page fit together (contract approved by the user, 28 Dec 2026):** `docs/api-contract.md`. No pagination for 600 companies; the largest one-letter answer is 141. It must change before the data grows to many thousands.
+
+- A state or year typed alone lists the matching companies.
+- A typed state and year that disagree count equally, provided each result clearly says which one it matches.
+- One or two letters: exact and prefix matches only, no typo or sound matching. If nothing matches, say something like "Try entering more of the company name", never that three letters are needed.
+- The page says when the user's filters hide a company that fits what they typed.
+- The database also checks the list of statuses, so data stays correct even when rows are added outside the importer. An index on company name is fine if it supports real queries.
+
+**Setup (27 Dec 2026):** the public repository is `Rishi5301/filesure-company-search`, branch `main`; Vercel deploys from it to `filesure-company-search-gamma.vercel.app`. Work allowed now: Next.js foundation, GitHub checks, Neon development database. Production stays untouched. Before the commit, the user reviews the summary, test results, benchmark comparison and limitations.
+
+**Database design (approved by the user, 27 Dec 2026):**
+
+- Two tables hold the supplied facts: `company` and `old_name` (any number of old names per company). Two search tables, `search_name` and `word`, are rebuilt from them by every import. `import_log` records the file and the version of the rules.
+- SQL finds candidates; TypeScript makes every final matching and ranking decision. Each rule exists once in production code, used by both import and search.
+- One bad row stops the whole import. Companies missing from a new file also stop it, unless removals are explicitly allowed. Only one import can run at a time.
+- Checks about this dataset (600 rows, 90 old names and so on) stay separate from the general database rules, so the design is not tied to 600 companies.
+- Limits: 200 characters per search, 3 seconds per database query.
+- Two or more old-name matches may come first when only they fit the typed year or state (`manthan 2023`).
+- **No `pg_trgm` in the first release.** There are only 37 distinct words, so checking all of them is instant. Later it can supply candidates while our rules still decide: new indexes, one changed SQL condition and a threshold setting.
+- **Rule for scaling:** SQL must never cut off candidates before ranking in a way that could drop the most relevant company. This matters most for very common words such as `chemicals`, which are the larger bottleneck and which `pg_trgm` does not solve.
+- **After deployment:** benchmark a generated dataset of a million rows with realistic words. Measure word matching, candidate retrieval, data transfer and ranking separately, compare with `pg_trgm`, and explain the 0.5% of spellings that indexed retrieval missed.
+- Order: temporary local PostgreSQL first, then the user reviews the schema, indexes, import checks and any difference from the experimental model. Neon and the commit each wait for the user's approval.
 
 **Known constraints (checked 27 Dec 2026):** the Figma account is on the Starter plan; Figma's docs list about 20 read calls a month through the MCP server there, with file-writing tools exempt. The user says they have the Education plan, but the connected account still reports Starter. The project's Figma file can be read and edited (tested). Agent Teams is experimental, teammates do not see the lead's conversation, and closing the lead session stops them.
 
@@ -111,9 +204,9 @@ Scope:
 - PostgreSQL stays the source of truth even if a search engine is added; that step also needs a sync job.
 - Build one PostgreSQL version only. No Elasticsearch or Typesense code until it is needed.
 
-**PostgreSQL features used:** `pg_trgm` finds likely words, `fuzzystrmatch` (edit distance) confirms them, and B-tree indexes handle exact company numbers and word lookups. Both extensions ship with PostgreSQL. Full-text search is not used: it finds nothing for misspelt names and scores near-twins equally.
+**PostgreSQL features used:** `fuzzystrmatch` (edit distance) finds likely words, a GIN index on the word list finds names containing them, and primary keys handle exact company numbers. `pg_trgm` is a later step (see "Database design"). Full-text search is not used: it finds nothing for misspelt names and scores near-twins equally.
 
-**Search order:** exact company number -> match words against a table of distinct words -> look up companies, starting from the rarest word -> compare whole names if nothing is found.
+**Search order:** exact company number -> match typed words against the table of distinct words -> fetch names containing all of them -> rank and explain in TypeScript.
 
 **Next step if traffic outgrows it (AI recommendation):** self-hosted Typesense, based on the test below.
 
@@ -208,6 +301,7 @@ Measured by `analysis/explore_data.py`:
 - **Names are not unique.** There are 424 distinct names; 132 of them are shared by 2 to 5 companies (308 rows). `company_number` is the only unique key.
 - **Telling same-name companies apart (132 groups):** state alone separates 106, state + status 125, year alone 126, state + year 131. The full incorporation date separates all 132, so show the full date, not just the year. The tie: two `Everline Agro Private Limited`, both Gujarat, both 1987 (`U55060GJ1987PTC151649` Strike Off, `U97818GJ1987PTC174665` Under Liquidation).
 - **Near-twins:** ignoring "India", "(India)", "Private" and "Limited", there are only 260 base names, and 132 of them appear in more than one form, e.g. `Bluepeak Infra India Limited`, `Bluepeak Infra India Private Limited` and `Bluepeak Infra Private Limited`.
+- **Short rows:** state + year + status together also separate all 132 same-name groups; dropping any one of them leaves ties.
 - **Old names:** 90 rows have one, and only 1 shares its brand word with the current name, so an unexplained old-name match looks like a mistake. 30 are exactly another company's current name; 77 match one ignoring legal endings and "India". 4 old names belong to two companies each.
 - **Suffixes vary:** old names mix `Pvt Ltd`, `Private Limited` and `Limited`; current names use `Private Limited` or `Limited`.
 - **Small vocabulary:** names combine 25 first words (Chandika, Kaveriya, Vasundhra…) with 12 trades (Chemicals, Steels, Agro…), so one word matches many companies: 15 to 31 for a brand, 37 to 65 for a trade, at most 7 for both. 40 of the 300 brand + trade combinations do not exist.
@@ -225,5 +319,7 @@ From https://careers.filesure.in/public/ds/tokens.css and the live site:
 
 - **Type:** Geist
 - **Colours:** lavender `#a860b9` (hover `#864d94`), rust `#a75707`, text `#192839`, borders `#e5e7eb`. Status colours are used only in badges and messages.
-- **Look:** white background, large centred navy heading with one phrase in lavender, one rounded search card with a solid lavender Search button, pill-shaped example chips, near-black footer
+- **Look:** white background on `/search` (the homepage adds a soft lavender and peach glow), large centred navy heading with one phrase in lavender, one rounded search card with a solid lavender Search button, pill-shaped example chips, near-black footer
+- **Measured on the live site by the designer (27 Dec 2026):** body text `#545454`, secondary text `#6b6e78`, footer `#0a0d12`. Homepage headline 56px on laptop, 32px on phone. Search card corners 14px, Search button corners 6px. Active is green (`#15803d` on `#ecfdf3`); Strike Off, Amalgamated and Under Liquidation are all red (`#de1818` on `#fef2f2`).
+- **Contrast:** white on lavender is 4.17:1, below the 4.5:1 guideline for small text; the hover shade `#864d94` passes at about 6:1.
 - **Formats:** dates as `6 Oct 2026`; money in Indian units (`₹75L`, `₹13,532.54 Cr`)

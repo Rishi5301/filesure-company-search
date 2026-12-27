@@ -1,0 +1,37 @@
+{
+  "name": "company-search",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "22.x"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "test": "node --import tsx --test test/*.test.ts",
+    "benchmark": "tsx test/benchmark.ts",
+    "local": "tsx scripts/db.ts local",
+    "migrate": "tsx scripts/db.ts migrate",
+    "import": "tsx scripts/db.ts import",
+    "check": "tsx scripts/db.ts check"
+  },
+  "dependencies": {
+    "@vercel/functions": "^4.0.8",
+    "next": "^16.5.3",
+    "pg": "^8.23.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "@types/pg": "^8.23.1",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "embedded-postgres": "18.7.0-beta.19",
+    "node-pg-migrate": "^9.0.1",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2"
+  }
+}
