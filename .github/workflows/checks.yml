@@ -18,6 +18,9 @@ jobs:
       - run: npm ci
       - run: npm run build
       - run: npm run typecheck
+      # The browser tests start the app twice themselves: on a temporary database, and with none.
+      - run: npx playwright install --with-deps --only-shell chromium
+      - run: npx playwright test -c test/e2e
       # Both start their own throwaway PostgreSQL. No secrets, and Neon is never touched.
       - run: npm test
       - run: npm run benchmark

@@ -7,14 +7,14 @@ export const RULES_VERSION = '1'
 
 const LEGAL = new Set(['private', 'limited'])
 const ENDINGS = ['private', 'limited', 'india']
-const SHORT: Record<string, string> = { pvt: 'private', p: 'private', ltd: 'limited' }
+const SHORT = new Map([['pvt', 'private'], ['p', 'private'], ['ltd', 'limited']]) // a plain object would also "know" the word constructor
 const ACCENTS = /[\u0300-\u036f]/g
 
 const plain = (text: string) =>
-  text.normalize('NFKD').replace(ACCENTS, '').toLowerCase().replace(/^\s*(m\/s\.?|messrs\.?)\s+/, '').replace(/[^a-z0-9]+/g, ' ').trim()
+  text.normalize('NFKD').replace(ACCENTS, '').toLowerCase().replace(/^\s*(m\/s|messrs)(\.\s*|\s+)/, '').replace(/[^a-z0-9]+/g, ' ').trim()
 
 /** "M/s Manthan Logistics (P) Ltd" -> manthan, logistics, private, limited */
-export const clean = (text: string) => plain(text).split(' ').filter(Boolean).map((w) => SHORT[w] ?? w)
+export const clean = (text: string) => plain(text).split(' ').filter(Boolean).map((w) => SHORT.get(w) ?? w)
 
 const isEnding = (word: string) => LEGAL.has(word) || word === 'india'
 
@@ -117,7 +117,7 @@ export const STATES: Record<string, string> = {
   PB: 'Punjab', PY: 'Puducherry', RJ: 'Rajasthan', SK: 'Sikkim', TG: 'Telangana', TN: 'Tamil Nadu', TR: 'Tripura',
   UP: 'Uttar Pradesh', UR: 'Uttarakhand', WB: 'West Bengal',
 }
-const STATE_NAMES = new Map(Object.values(STATES).map((s) => [s.toLowerCase(), s]))
+const STATE_NAMES = new Map([...Object.values(STATES).map((s) => [s.toLowerCase(), s] as const), ['tamilnadu', 'Tamil Nadu']])
 const STATE_PATTERN = new RegExp(`\\b(${[...STATE_NAMES.keys()].join('|')})\\b`, 'g')
 const LABEL = /\b(cin|company)\s*(no|number)\b|\bcin\b/g
 
@@ -126,15 +126,17 @@ export function understand(text: string) {
   const states = new Set<string>()
   const unlabelled = plain(text).replace(LABEL, ' ')
   const words = unlabelled.replace(STATE_PATTERN, (s) => (states.add(STATE_NAMES.get(s)!), ' ')).split(' ').filter(Boolean)
-  const numbers = words.filter((w) => /\d/.test(w))
+  const numbers = [...new Set(words.filter((w) => /\d/.test(w)))]
   const years = numbers.filter((w) => /^(19|20)\d\d$/.test(w))
   return { name: words.filter((w) => !numbers.includes(w)), states: [...states], years, labelled: unlabelled !== plain(text), ignored: numbers.filter((w) => !years.includes(w)) }
 }
 
-const NUMBER = /[A-Z]\d{5}[A-Z]{2}\d{4}[A-Z]{3}\d{6}/
-const compact = (text: string) => text.toUpperCase().replace(/[^A-Z0-9]/g, '')
+// Letters and digits in their order, with any spaces or signs between them, and no digit straight after: that would be a typing mistake.
+const NUMBER = new RegExp('A00000AA0000AAA000000'.replace(/./g, (c) => `${c === 'A' ? '[A-Z]' : '[0-9]'}[^A-Z0-9]*`) + '(?![0-9])')
+const upper = (text: string) => text.normalize('NFKD').toUpperCase()
+const compact = (text: string) => upper(text).replace(/[^A-Z0-9]/g, '')
 /** A complete company number anywhere in the text. */
-export const wholeNumber = (text: string) => NUMBER.exec(compact(text))?.[0] ?? null
+export const wholeNumber = (text: string) => { const found = NUMBER.exec(upper(text)); return found && compact(found[0]) }
 /** What was typed, as a piece of a company number; null when it has no digit. */
 export function numberText(text: string): string | null {
   const s = compact(text.toLowerCase().replace(LABEL, ' '))

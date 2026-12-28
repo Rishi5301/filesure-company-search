@@ -15,7 +15,18 @@ const MIN_NUMBER_PART = 5
 const MATCHES: Match[] = ['exact', 'ending', 'more-words', 'spelling'] // by the level from rankName
 
 interface Reading { words: string[]; spacing: number; readAs: ReadAs[]; exact?: string }
-/** rank for names: how many typed facts fit (negative), then the parts from rankName. */
+/**
+ * `rank` is a list of numbers compared from left to right; smaller is better. For a name, by position:
+ *   0  typed state and year that fit, as 0, -1 or -2
+ *   1  level: 0 same name, 1 same base name, 2 has more words, 3 misspelt
+ *   2  0 current name, 1 previous name
+ *   3  extra words in the name
+ *   4  mistakes
+ *   5  typed endings (Private, Limited, India) the name lacks
+ *   6  1 when the name has India and it was not typed
+ * Positions 1 to 6 come from rankName. Other searches use one number: mistakes for a close company number, 0 or 1 for
+ * part of a number (1 when it is not the beginning), and 0 when all results are equal.
+ */
 interface Ranked {
   company: Company; rank: number[]; match: Match
   matchedName?: string; oldName?: string; readAs?: ReadAs[]; fits?: Result['fits']; differs?: Result['differs']
@@ -148,7 +159,8 @@ async function find(db: Database, typed: string, filters: Filters): Promise<Sear
 }
 
 /** Everything the company page shows, or null when we hold no such number. */
-export async function companyPage(db: Database, number: string): Promise<CompanyPage | null> {
+export async function companyPage(db: Database, address: string): Promise<CompanyPage | null> {
+  const number = address.toUpperCase()
   const [company] = wholeNumber(number) === number ? await findByNumber(db, number) : []
   if (!company) return null
   const usedTodayBy = async (oldName: string) =>

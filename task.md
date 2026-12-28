@@ -70,7 +70,7 @@ Search:
 
 Scope:
 
-9. The 600 rows are fixed: no login, backend or live MCA data.
+9. The 600 rows are fixed: no login or live MCA data. (It first also said "no backend"; the user later chose a real backend and database.)
 10. It should feel like part of FileSure, but say the data is made up.
 11. No directors, PAN or GSTIN search: the data doesn't have them.
 
@@ -172,6 +172,20 @@ Scope:
 - The user reviews real browser screenshots of the first search and results screens before the rest is finished.
 - Documentation keeps implementation consistency apart from search accuracy. Once the site has a database, measure the no-match search and its round trips before deciding on more optimisation.
 
+**First screens reviewed, production approved (decided by the user, 28 Dec 2026):**
+
+- Overall design direction approved for continued development. Final visual feedback comes before the frontend commit.
+- Agreed: a distinct colour, icon and words for each status; company numbers in visual groups; the darker lavender Search button; "An independent demo, not a FileSure product."
+- The Copy button always copies the original company number, and manual selection does too where possible.
+- Headline: "Find the right company", not one naming five companies: that is too specific to this dataset, and the examples and results show the problem. Supporting text: "Search by company name, previous name or company number. Even if you're unsure of the spelling."
+- Production database: the user first planned to run `docs/production-setup.md` themselves, then authorised the lead (28 Dec, evening) to do it with the existing migration and import scripts: check the target, stop unless it is empty, and never show a credential. The lead may also set up and redeploy Vercel if that can be done securely; otherwise the user does that step.
+- The user asked the lead to continue independently to a working public application.
+- The independent reviewer joined once the frontend was complete. Fixes from that review, with two small additions:
+  - "None of them matches both Kerala and 2012." replaces "No company matches both…", which was untrue.
+  - Company addresses in lower case open the company, and "tamilnadu" is read as Tamil Nadu.
+
+**After the live site is stable (asked by the user, 28 Dec 2026):** the million-row benchmark, on a temporary local PostgreSQL only, separate from the deployed database. The live site, documentation and submission come first.
+
 **How search and page fit together (contract approved by the user, 28 Dec 2026):** `docs/api-contract.md`. No pagination for 600 companies; the largest one-letter answer is 141. It must change before the data grows to many thousands.
 
 - A state or year typed alone lists the matching companies.
@@ -199,7 +213,7 @@ Scope:
 
 **Architecture:** page -> search API -> understand the query -> find candidates -> rank and explain.
 
-- Only "find candidates" knows about PostgreSQL. It takes the cleaned query and filters, and returns up to about 100 possible companies.
+- Only "find candidates" knows about PostgreSQL. It takes the cleaned words and returns every possible company, without a limit, so nothing relevant is lost before ranking. Filters are applied afterwards.
 - Cleaning the query, ranking and "why this matched" are our own code outside the database, so they survive a change of search engine (ranking needs retuning).
 - PostgreSQL stays the source of truth even if a search engine is added; that step also needs a sync job.
 - Build one PostgreSQL version only. No Elasticsearch or Typesense code until it is needed.

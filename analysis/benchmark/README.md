@@ -119,7 +119,7 @@ Measured on 28 December 2026 with `latency.ts`, from a computer in India to the 
 
 ## Limits
 
-- Typed states are recognised only as full names of the 10 states in the data, not as `UP` or `gujrat`.
+- Typed states are recognised by their full names (every Indian state and territory; the model knows only the 10 in the data), not as `UP` or `gujrat`.
 - No real user searches were available. Random typos and transferred spelling changes stand in for them.
 - Success means finding the right **name**. A name alone cannot pick one company among several that share it.
 - The spelling changes come from Indian words, so English-style brands such as Bluepeak are less well tested.

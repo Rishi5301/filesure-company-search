@@ -1,10 +1,10 @@
-# Wireframes, second version: everything needed to draw them
+# Screens: what each one shows and says
 
 This file is complete on its own. It covers a search page over 600 fictional Indian companies that helps people find the right one, even with misspellings, old names and near-identical names.
 
-**Status, 27 Dec 2026.** The user approved the behaviour in section 4. Items marked **Decided** were settled by the user. Wording and layout not marked that way are the designer's proposal and still open.
+**Status, 28 Dec 2026.** The user approved the behaviour in section 4, the layouts, and the overall design direction. The pages are built in `app/`, and this file describes what they show. Final visual feedback is still to come. Items marked **Decided** were settled by the user.
 
-**Drawn** as temporary HTML/CSS wireframes outside this project, on desktop and mobile. The user is still reviewing the layouts of 2a, 2c, 3a and 8a, and the other screens reuse their pieces. The Figma file stays as it is.
+**Sizes in this file are from the wireframes.** The built sizes and colours are in `app/styles.css`. Section 1 only matters if Figma is used again.
 
 ## 1. How to draw in Figma
 
@@ -38,9 +38,9 @@ First-version frames to copy from:
 
 **Header.** "Company search" on the left, "Demo dataset · 600 companies" on the right. About 48 tall on mobile. (**Decided:** a short label like this, with a clear statement elsewhere that the companies are fictional.)
 
-**Search box.** Label "Company name or number", filled with the search text shown for each screen. Desktop has a "Search" button. Mobile has a 44 by 44 icon button named "Search" and another named "Clear search".
+**Search box.** Label "Company name or number", filled with the search text shown for each screen. A "Search" button, and a cross named "Clear search" when something is typed.
 
-**Filters.** Desktop: two menus, "State: Any" and "Status: Any", on the result count's line. Mobile: one 44-tall "Filters" button on that line. **Decided:** one choice per filter. Screens without results have no filters unless stated.
+**Filters.** 640px and wider: two menus, "State" and "Status", on the result count's line. Mobile: one 44-tall "Filters" button on that line. **Decided:** one choice per filter. Screens without results have no filters unless stated.
 
 **Filters stay in reach on long mobile lists (Decided; the design is proposed).** The line with the count and the "Filters" button sticks to the top of the screen while the results scroll. It is one 48-tall bar, about 6% of an 844-tall phone. It is the same line, not a second copy, and it needs no script. When filters are on, the button says how many: "Filters (2)". Also considered: a floating round button, which covers part of a row; a bar that only returns when scrolling up, which is easy to miss and needs a script; and a bar at the bottom, which competes with the browser's own bar.
 
@@ -52,14 +52,17 @@ First-version frames to copy from:
 
 **Mobile space (Decided: reduce it).** The first company name should start about 250 from the top on screen 2a. In the first version it started at 472 there, 323 on "One company" and 648 on "Several groups".
 
-**Footer.** "All companies on this site are fictional. Any likeness to a real company is accidental."
+**Footer.** "All companies on this site are fictional. Any likeness to a real company is accidental." and "An independent demo, not a FileSure product." (**Decided**)
 
 ### Result row
 
 - **Decided:** every row shows the full registered name, incorporation date, state and company number. It also shows the status.
-- **Desktop:** aligned columns: name (takes the remaining width), incorporated 104, state 116, company number 190, status 136, then "View" with a right arrow. Column headings above the first row.
-- **Mobile:** stacked. Line 1: name, with a right arrow at the end. Line 2: date and state. Line 3: company number, with the status at the right.
+- **1000px and wider:** aligned columns: name (takes the remaining width), incorporated, state, company number, status, then "View" with a right arrow (only the arrow below 1200px). Column headings above the first row.
+- **640 to 999px (Decided: a layout of its own):** two lines. Line 1: name, status, arrow. Line 2: date, state and company number, lined up from row to row.
+- **Below 640px:** stacked. Line 1: name, with a right arrow at the end. Line 2: date and state. Line 3: company number, with the status at the right.
 - **Decided:** it must be clear that a row opens the company page. The whole row is one link.
+- **Company numbers (Decided)** are grouped by small gaps: `U16488 TG 1997 PTC 100685`. The gaps are CSS only, so copying, selecting and finding in the page use the plain number, and screen readers get one value.
+- **Status (Decided):** every status has its own words, icon and colour. Active green, Strike Off red, Under Liquidation amber, Amalgamated grey.
 - Never write "Best match".
 
 **Old names. Decided:** the two uses below must look different. A company never shows both.
@@ -80,8 +83,8 @@ If another company uses a matched previous name now, add under it: "Another comp
 ### 1. Empty search
 
 - Title: "Find the right company"
-- Help: "Search by name, previous name or company number. Spelling mistakes are fine."
-- Under the search box: "Try an example", with three links: "manthan logistics 2012", "harbourly electricals", "U16488TG1997PTC100685".
+- Text (**Decided**): "Search by company name, previous name or company number. Even if you're unsure of the spelling."
+- Under the search box: "Try an example", with four links: "A shared name: manthan logistics 2012", "A previous name: harbourly electricals", "A misspelt name: jaldara trading", "A company number: U16488TG1997PTC100685".
 
 ### 2a. Similar names
 
@@ -237,7 +240,7 @@ Line under the heading: "2 share the exact name Kaveriya Steels Private Limited.
 - Title: "No exact match found for this company number"
 - Text: "Check the number, or see if this is the company you meant."
 - Heading: "Possible match"
-- Show the two numbers one above the other, lined up: "You typed U16488TG1997PTC10068**6**" and "This company U16488TG1997PTC10068**5**". Mark the last character of each with a box and bold, not by colour alone.
+- Show the two numbers one above the other, lined up: "You typed U16488TG1997PTC10068**6**" and "This company U16488TG1997PTC10068**5**". Mark the last character of each with bold and a line under it, not by colour alone.
 - Then the row. It never opens by itself.
 
 | # | Registered name | Incorporated | State | Company number | Status | Old name |
@@ -249,7 +252,7 @@ Line under the heading: "2 share the exact name Kaveriya Steels Private Limited.
 - Search text: `TG1997`
 - Count: "4 companies"
 - Heading: "Company numbers containing “TG1997”"
-- Make TG1997 bold inside each number.
+- Mark TG1997 inside each number, with bold, a line under it and colour.
 
 | # | Registered name | Incorporated | State | Company number | Status | Old name |
 |---|---|---|---|---|---|---|
@@ -261,13 +264,13 @@ Line under the heading: "2 share the exact name Kaveriya Steels Private Limited.
 ### 3d. Company number too short
 
 - Search text: `TG19`
-- Message: "Type at least 5 characters of the company number."
+- Title: "Type at least 5 characters of the company number"
 
 ### 3e. Exact company number
 
 - Search text: `U16488TG1997PTC100685`
 - Count: "1 company"
-- **Decided:** say that it is an exact match. Heading: "Exact company number match". Make the whole number bold in the row.
+- **Decided:** say that it is an exact match. Heading: "Exact company number match". Mark the whole number in the row.
 - **Decided:** it shows this one result and does not open by itself.
 
 | # | Registered name | Incorporated | State | Company number | Status | Old name |
@@ -281,10 +284,9 @@ Line under the heading: "2 share the exact name Kaveriya Steels Private Limited.
 - Search text: `U12345GA2020PTC123458`
 - Title: "No exact match found for this company number"
 - Text: "2 companies are equally close. Compare them with the number you have."
-- Show the typed number once at the top. In each row, mark the characters that differ with a box and bold.
+- Show the typed number once at the top. In each row, mark the characters that differ in the same way.
 - Heading "Equally close": rows 1 and 2. They look the same. Never call one more likely. Their order is only Active first, then the newest, then company number.
 - Heading "Less close": row 3.
-- Beside the headings, in grey: "1 character is different" and "2 characters are different".
 
 | # | Registered name | Incorporated | State | Company number, difference in bold | Status |
 |---|---|---|---|---|---|
@@ -302,7 +304,7 @@ Line under the heading: "2 share the exact name Kaveriya Steels Private Limited.
 
 - Search text: `manthan logistics kerala 1997`
 - Count: "7 companies"
-- Message: "No company matches both Kerala and 1997."
+- Message: "None of them matches both Kerala and 1997." It speaks only of these results, because another company can match both.
 - One line under it: "5 share the exact name Manthan Logistics Private Limited"
 - **Decided:** both companies count as equal, and each row clearly says what it matches. Between equals, Active comes first, then the newest.
 
@@ -349,8 +351,8 @@ Heading: "Other results" (no labels)
 - Search text: `manthan logistics 2012`. Filter: State is Telangana, shown as a removable chip "Telangana".
 - Count: "2 of 7 companies"
 - **Decided:** say when filters hide a relevant company. Message: "1 company from 2012 is hidden by your filters." Beside the chip, a "Clear filters" link.
-- One line under it: "5 share the exact name Manthan Logistics Private Limited"
-- That 5 counts the whole dataset, so it stays 5 when a filter hides some of them.
+- One line under it: "5 companies in the full dataset share the exact name Manthan Logistics Private Limited"
+- **Decided:** while a filter is on, this line names the full dataset, because the 5 does not change when a filter hides some of them.
 - Other wordings, not drawn: "1 company in Kerala is hidden by your filters." and "1 company in Maharashtra from 2012 is hidden by your filters."
 
 | # | Registered name | Incorporated | State | Company number | Status | Old name |
@@ -382,10 +384,8 @@ Heading: "Other results" (no labels)
 ### 5c. Filters hide everything
 
 - Search text: `jaldhara trading`. Filter: Kerala, as a removable chip.
-- Count: "0 of 1 company"
-- Title: "No companies match these filters"
-- Text: "1 company matches without them."
-- One button: "Clear filters". It is not repeated beside the chip.
+- Title (**Decided**): "1 matching company is hidden by your filters". With more: "7 matching companies are hidden by your filters".
+- The filters stay, with the chip "Kerala" and "Clear filters" beside it.
 
 ### 6a. Some words recognised
 
@@ -406,25 +406,32 @@ Heading: "Other results" (no labels)
 - **Decided:** one or two letters look for exact and prefix matches only (a prefix is the start of a word). If nothing matches, the message is: "Try entering more of the company name"
 - Draw only the message. When something matches, it looks like any other result page.
 
+### 6d. Only words such as India or Private Limited
+
+- Search text: `india`, `private limited` or `pvt ltd`
+- Title: "Add a word from the company's name"
+
 ### 7a. Loading
 
-- First visit: filled search box, "Searching…", and three grey row shapes the size of real rows.
-- Later searches: draw screen 2a with the search box changed to `kaveriya`. The old results stay but are dimmed and still titled "7 companies for “manthan logistics 2012”", on mobile too. The button says "Searching…" on desktop and shows a turning ring on mobile, named "Searching…" for screen readers.
+- First visit: filled search box, "Searching…", and four grey row shapes.
+- Later searches: draw screen 2a with the search box changed to `kaveriya`. The old results stay but are dimmed and still titled "7 companies for “manthan logistics 2012”", and the button says "Searching…".
+- Opening a company dims the results in the same way. Screen readers hear "Opening…".
 
 ### 7b. The search fails
 
 - Search text: `manthan logistics 2012`, still in the box.
 - Title: "The search did not work"
 - Text: "Your search is still here. Please try again."
-- Button: "Try again"
+- "Try again" repeats the same search, with its filters.
+- A company page that cannot load says "This page did not load", "Please try again.", with a "Try again" button.
 
 ### 8a. Company page
 
 - Link at the top: "Back to results for “manthan logistics 2012”"
 - Title: "Manthan Logistics Private Limited"
-- Facts, in this order: Incorporated 23 October 1997; State Telangana; Company number U16488TG1997PTC100685, with a "Copy" button (named "Copy company number" for screen readers); Status Active; Paid-up capital ₹4,29,00,000.
+- Facts, in this order: Incorporated 23 Oct 1997; State Telangana; Company number U16488TG1997PTC100685, with a "Copy" button (named "Copy company number" for screen readers); Status Active; Paid-up capital ₹4,29,00,000.
 - Note: "This company is fictional."
-- **Decided:** copying is confirmed. The words "Company number copied" appear beside the button, or under it on mobile, and are announced by screen readers. Their space is always reserved, so nothing on the page moves. Copying again announces again. If copying fails: "Could not copy. Select the number and copy it."
+- **Decided:** copying is confirmed. The words "Company number copied" appear under the number, and are announced by screen readers. Their space is always reserved, so nothing on the page moves. Copying again announces again. If copying fails: "Could not copy. Select the number and copy it."
 - Section "Previous name": "Harbourly Electricals Private Limited", then "Another company has this name today:" and this row:
 
 | # | Registered name | Incorporated | State | Company number | Status | Old name |
@@ -443,7 +450,7 @@ Heading: "Other results" (no labels)
 ### 8b. Unknown company
 
 - Title: "Company not found"
-- Text: "No company here has the number in this address."
+- Text: "There is no company or page at this address."
 - Button: "Search companies"
 
 ### 9. Search box and row states
@@ -451,8 +458,8 @@ Heading: "Other results" (no labels)
 One sheet showing the parts, not whole pages.
 
 - Nothing typed, or only symbols: "Type a company name or number"
-- Over 200 characters or 20 words: "Use a shorter search: up to 20 words and 200 characters"
-- Messages sit directly under the box, and the typed text stays in it.
+- Over 200 characters or 20 words: title "Use a shorter search", text "Up to 20 words and 200 characters."
+- The typed text always stays in the box.
 - Search box: normal, focused, with an error.
 - Result row: normal, pointer over it, keyboard focus. Show one row with an old name as context and one with it as the reason.
 
@@ -505,8 +512,6 @@ One sheet showing the parts, not whole pages.
 3. The mobile page for `kaveriya` keeps all 28 companies (2c).
 4. Long lists such as `kerala` show every company, without pages (10a).
 5. Only symbols act like an empty search (9).
-
-**Still open:** wording and layout not marked **Decided**, including the sticky filter bar's design.
 
 ## 5. All 52 companies for `kerala`, in order
 

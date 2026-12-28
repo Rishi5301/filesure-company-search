@@ -5935,3 +5935,839 @@ Also:
 
 No need to repeat width checks on pages you did not change. No commits. I am committing only the database scripts and the guide now, not app/. An independent reviewer comes in after you finish. Report when the four screens are done.
 </teammate-message>
+
+**Tool call: Bash**
+
+``````json
+{
+  "command": "cd /home/rajarshi-verma/Desktop/filesure; git status --short; wc -l docs/wireframes-v2.md; cat docs/wireframes-v2.md; echo; echo =====; cat test/e2e/*.ts; sed -n 1,60p app/Navigation.tsx; python3 - <<'E'\nimport json,glob,os\n# latest typed messages in the lead chat\nfs=sorted(glob.glob(os.path.expanduser('~/.claude/projects/-home-rajarshi-verma-Desktop-filesure/*.jsonl')),key=os.path.getmtime)\nout=[]\nfor l in open(fs[-1]):\n    try:d=json.loads(l)\n    except:continue\n    if d.get('type')=='user' and not d.get('isMeta'):\n        c=d['message']['content']\n        if isinstance(c,list): c='\\n'.join(x.get('text','') for x in c if x.get('type')=='text')\n        if c and not c.lstrip().startswith('<'): out.append((d.get('timestamp'),c))\nprint('=====LEAD');print(out[-1])\nE"
+}
+``````
+
+_Tool output: 2299 characters, not included._
+
+**Tool call: Bash**
+
+``````json
+{
+  "command": "F=/home/rajarshi-verma/.claude/projects/-home-rajarshi-verma-Desktop-filesure/14057ee0-3be1-4db4-ae37-43fcc88777d2/tool-results/bm5fjownj.txt; grep -n \"^=====\" $F; sed -n 45,330p $F"
+}
+``````
+
+**Tool call: Bash**
+
+``````json
+{
+  "command": "F=/home/rajarshi-verma/.claude/projects/-home-rajarshi-verma-Desktop-filesure/14057ee0-3be1-4db4-ae37-43fcc88777d2/tool-results/bm5fjownj.txt; sed -n 330,585p $F"
+}
+``````
+
+**Tool call: Bash**
+
+``````json
+{
+  "command": "F=/home/rajarshi-verma/.claude/projects/-home-rajarshi-verma-Desktop-filesure/14057ee0-3be1-4db4-ae37-43fcc88777d2/tool-results/bm5fjownj.txt; sed -n '586,$p' $F"
+}
+``````
+
+_Tool output: 18786 characters, not included._
+
+_Tool output: 18032 characters, not included._
+
+_Tool output: 17702 characters, not included._
+
+**Tool call: Bash**
+
+``````json
+{
+  "command": "cd /home/rajarshi-verma/Desktop/filesure; python3 -I - <<'E'\ndef ed(f,L):\n    t=open(f).read()\n    for a,b in L:\n        assert t.count(a)==1,(f,t.count(a),a);t=t.replace(a,b)\n    open(f,'w').write(t)\nt=open('app/Navigation.tsx').read()\ni=t.index(\"const Context =\")\nopen('app/Navigation.tsx','w').write(\"\"\"'use client'\n// Runs every move to another search or company as one React transition, so the whole page knows that something is on its way:\n// what is on screen stays (dimmed), the Search button says so, and screen readers hear it.\nimport Link from 'next/link'\nimport { useRouter } from 'next/navigation'\nimport { createContext, type ReactNode, useContext, useEffect, useRef, useState, useTransition } from 'react'\n\ntype Waiting = '' | 'Searching…' | 'Opening…'\n\nconst Context = createContext({\n  waiting: '' as Waiting, run: (_action: () => void, _word: Waiting) => {}, go: (_href: string) => {}, arrived: (_heading: HTMLElement) => {}, say: (_text: string) => {},\n})\nexport const useNavigation = () => useContext(Context)\n\nexport function Navigation({ children }: { children: ReactNode }) {\n  const router = useRouter()\n  const [pending, startTransition] = useTransition()\n  const [word, setWord] = useState<Waiting>('')\n  const [message, say] = useState('')\n  const moved = useRef(false) // false on the first page, where the browser decides the focus\n  const waiting = pending ? word : ''\n\n  const run = (action: () => void, word: Waiting) => {\n    moved.current = true\n    setWord(word)\n    startTransition(action)\n  }\n  const go = (href: string) => run(() => router.push(href), href.startsWith('/company/') ? 'Opening…' : 'Searching…')\n  // If the control just used is gone, the focus moves to the new heading instead of being lost.\n  const arrived = (heading: HTMLElement) => {\n    if (moved.current && document.activeElement === document.body) heading.focus({ preventScroll: true })\n  }\n  return (\n    <Context value={{ waiting, run, go, arrived, say }}>\n      <p className=\"hidden\" role=\"status\">{waiting || message}</p>\n      {children}\n    </Context>\n  )\n}\n\n/** A link inside the app. Opening it in a new tab still works. */\nexport function AppLink({ href, className, label, children }: { href: string; className?: string; label?: string; children: ReactNode }) {\n  const { go } = useNavigation()\n  return <Link href={href} className={className} aria-label={label} prefetch={false} onNavigate={(e) => { e.preventDefault(); go(href) }}>{children}</Link>\n}\n\n/** Dims its content while the next search or company loads. */\nexport function Dims({ className, children }: { className?: string; children: ReactNode }) {\n  return <div className={className} aria-busy={!!useNavigation().waiting}>{children}</div>\n}\n\n/** The main heading of every page. `announce` is what screen readers hear when new results replace old ones. */\nexport function PageHeading({ announce = '', children }: { announce?: string; children: ReactNode }) {\n  const { arrived, say } = useNavigation()\n  const heading = useRef<HTMLHeadingElement>(null)\n  useEffect(() => {\n    if (heading.current) arrived(heading.current)\n    say(announce)\n    return () => say('')\n  }, [announce])\n  return <h1 ref={heading} tabIndex={-1}>{children}</h1>\n}\n\"\"\")\nimport re\nfor f in ['app/page.tsx','app/Results.tsx','app/MoreWords.tsx']:\n    s=open(f).read().replace('SearchLink','AppLink').replace('ResultsArea','Dims').replace('<Dims>','<Dims className=\"results\">');open(f,'w').write(s)\ned('app/page.tsx',[(\"Find the right company, even when five share its name\",\"Find the right company\"),\n (\"Search 600 fictional Indian companies by name, previous name or company number. Spelling mistakes are fine.\",\"Search by company name, previous name or company number. Even if you're unsure of the spelling.\")])\ns=open('app/Results.tsx').read()\ns=s.replace(\"ResultsHeading, AppLink\",\"AppLink, PageHeading\")\ns=s.replace(\"<ResultsHeading text={title} />\",\"<PageHeading announce={title}>{title}</PageHeading>\")\ns=s.replace(\"<ResultsHeading text={shown + about}>\",\"<PageHeading announce={shown + about}>\").replace(\"</ResultsHeading>\",\"</PageHeading>\")\ns=s.replace(\"<ResultsHeading text={hiddenByFilters(all)} />\",\"<PageHeading announce={hiddenByFilters(all)}>{hiddenByFilters(all)}</PageHeading>\")\na='<a className=\"button\" href={searchLink(q, filters)}>Try again</a>';assert a in s\ns=s.replace(a,'<AppLink className=\"button\" href={searchLink(q, filters)}>Try again</AppLink>')\nassert 'ResultsHeading' not in s;open('app/Results.tsx','w').write(s)\ned('app/SearchBox.tsx',[(\"const { pending, go }\",\"const { waiting, go }\"),(\"{pending ? 'Searching…' : 'Search'}\",\"{waiting === 'Searching…' ? waiting : 'Search'}\")])\ns=open('app/CompanyRow.tsx').read()\ns=s.replace(\"import Link from 'next/link'\\n\",\"\").replace(\"import { companyLink } from './links.ts'\\n\",\"import { companyLink } from './links.ts'\\nimport { AppLink } from './Navigation.tsx'\\n\")\ns=s.replace(\" prefetch={false}>\",\">\").replace(\"<Link \",\"<AppLink \").replace(\"</Link>\",\"</AppLink>\")\ns=s.replace(\"\"\"The gaps are only visual: copying gives the plain number. */\"\"\",\"\"\"The gaps are only CSS: copying and finding use the plain number.\n *  role=\"img\" with a label makes screen readers say one value instead of its pieces. */\"\"\")\ns=s.replace('<span className=\"number\">','<span className=\"number\" role=\"img\" aria-label={number}>');open('app/CompanyRow.tsx','w').write(s)\ned('app/company/[number]/page.tsx',[(\"import Link from 'next/link'\\n\",\"\"),(\"import { type Params, readSearch, searchLink } from '../../links.ts'\\n\",\"import { type Params, readSearch, searchLink } from '../../links.ts'\\nimport { AppLink, Dims, PageHeading } from '../../Navigation.tsx'\\n\"),\n ('<main className=\"wide company\">\\n','<main className=\"wide company\">\\n       <Dims>\\n'),('      </main>','       </Dims>\\n      </main>'),\n (\"<Link className\",\"<AppLink className\"),(\"</Link>\",\"</AppLink>\"),(\"<h1>{company.name}</h1>\",\"<PageHeading>{company.name}</PageHeading>\")])\n# normal indentation inside Dims\ns=open('app/company/[number]/page.tsx').read();i=s.index(\"       <Dims>\\n\");j=s.index(\"       </Dims>\\n\")\ns=s[:i]+\"        <Dims>\\n\"+''.join(('  '+l if l.strip() else l) for l in s[i+len(\"       <Dims>\\n\"):j].splitlines(True))+\"        </Dims>\\n\"+s[j+len(\"       </Dims>\\n\"):]\nopen('app/company/[number]/page.tsx','w').write(s)\ned('app/error.tsx',[(\"import { Header } from './Header.tsx'\\n\",\"import { Header } from './Header.tsx'\\nimport { PageHeading, useNavigation } from './Navigation.tsx'\\n\"),\n (\"retry: () => void }) {\\n\",\"retry: () => void }) {\\n  const { waiting, run } = useNavigation()\\n\"),\n (\"<h1>This page did not load</h1>\",'<PageHeading announce=\"This page did not load\">This page did not load</PageHeading>'),\n (\"onClick={() => retry()}>Try again<\",\"onClick={() => run(retry, 'Opening…')}>{waiting || 'Try again'}<\")])\ned('app/styles.css',[(\".results { transition: opacity .15s; }\\n.results[aria-busy=true]\",\"[aria-busy] { transition: opacity .15s; }\\n[aria-busy=true]\"),\n (\".primary:hover { border-color: var(--lavender-darker); background: var(--lavender-darker); color: #fff; }\",\".primary:hover { border-color: var(--lavender-darker); background: var(--lavender-darker); color: #fff; }\\n.primary:active { border-color: #54295f; background: #54295f; }\"),\n (\"padding: 0 16px; border: 1px solid var(--line); border-radius: 22px;\",\"padding: 0 16px; border: 1px solid var(--control); border-radius: 22px;\"),\n (\"grid-template-columns: repeat(4, auto); justify-content: space-between; gap: 24px 32px;\",\"grid-template-columns: 1fr 1fr 2fr; gap: 20px 32px;\"),\n (\".number-fact { grid-column: 1 / -1; grid-row: 2; padding-top: 20px; border-top: 1px solid var(--line); }\\n\",\"\"),\n (\".copied { min-height: 23px;\",\".copied { flex-basis: 100%; min-height: 23px;\"),\n (\".number-fact { grid-row: auto; padding: 16px 0; border-bottom: 1px solid var(--line); }\",\".number-fact { grid-column: 1 / -1; padding: 16px 0; border: solid var(--line); border-width: 1px 0; }\"),\n (\"  .copied { flex-basis: 100%; font-size: 14px; }\",\"  .copied { font-size: 14px; }\")])\nE\ngrep -n \"ResultsHeading\\|SearchLink\" -r app; npx tsc --noEmit; sed -n 28,80p \"app/company/[number]/page.tsx\"",
+  "description": "Apply the headline, waiting, focus and number changes"
+}
+``````
+
+**Tool call: Bash**
+
+``````json
+{
+  "command": "npm run local",
+  "description": "Start a throwaway local database with the data",
+  "run_in_background": true
+}
+``````
+
+_Tool output: 2146 characters, not included._
+
+_Tool output: 430 characters, not included._
+
+**Tool call: Bash**
+
+``````json
+{
+  "command": "cd /home/rajarshi-verma/Desktop/filesure; S=/tmp/claude-1000/s/426679211475/scratchpad/app; O=/tmp/claude-1000/-home-rajarshi-verma-Desktop-filesure/14057ee0-3be1-4db4-ae37-43fcc88777d2/tasks/b1b9frm11.output\nfor i in $(seq 40); do grep -q ^DATABASE_URL $O && break; sleep 1; done; P=$(grep -oP '127.0.0.1:\\K\\d+' $O); echo $P > $S/dbport; sed -i \"s/:35673\\//:$P\\//\" $S/serve.sh\nsed -i \"s#{ executablePath: [^}]*}##\" $S/*.mjs\ncat > $S/sel.mjs <<'E'\nimport { createRequire } from 'node:module'\nconst { chromium } = createRequire('/home/rajarshi-verma/Desktop/filesure/package.json')('@playwright/test')\nconst B='http://localhost:3107', N='U16488TG1997PTC100685', b=await chromium.launch()\nconst c=await b.newContext({viewport:{width:1440,height:900},permissions:['clipboard-read','clipboard-write']}); const p=await c.newPage()\nconst ok=(n,v,x='')=>console.log(v?'ok  ':'FAIL',n,JSON.stringify(x))\nconst copy=async()=>{await p.evaluate(()=>navigator.clipboard.writeText('(nothing)'));await p.keyboard.press('Control+C');await p.waitForTimeout(100);return p.evaluate(()=>navigator.clipboard.readText())}\nconst drag=async(l,from=-3,to=3)=>{const r=await l.boundingBox();const y=r.y+r.height/2;await p.mouse.move(r.x+from,y);await p.mouse.down();await p.mouse.move(r.x+r.width/2,y,{steps:4});await p.mouse.move(r.x+r.width+to,y,{steps:4});await p.mouse.up()}\nconst fresh=async u=>{await p.goto(B+u,{waitUntil:'networkidle'});await p.evaluate(()=>getSelection().empty())}\n// company page\nawait fresh('/company/'+N); let n=p.locator('.facts .number')\nawait n.dblclick(); let t=await copy(); ok('company page, double-click',t.trim()===N,t)\nawait p.evaluate(()=>getSelection().empty()); await drag(n); t=await copy(); ok('company page, drag',t.trim()===N,t)\nawait p.getByRole('button',{name:'Copy company number'}).click(); await p.waitForTimeout(200); t=await p.evaluate(()=>navigator.clipboard.readText()); ok('Copy button',t===N,t)\n// comparison\nawait fresh('/?q=U16488TG1997PTC100658'); for(const i of [0,1]){n=p.locator('.compare .number').nth(i);await n.dblclick();t=await copy();ok('comparison, double-click '+i,/^[A-Z0-9]{21}$/.test(t.trim()),t);await p.evaluate(()=>getSelection().empty());await drag(n);t=await copy();ok('comparison, drag '+i,/^[A-Z0-9]{21}$/.test(t.trim()),t)}\n// rows\nawait fresh('/?q=manthan+logistics+2012'); n=p.locator('.row').nth(1).locator('.number'); await drag(n); await p.waitForTimeout(400); t=await copy(); ok('row, drag inside the link',t.trim()==='U10578RJ2006PTC147813',t+' @'+p.url().slice(21))\nawait fresh('/?q=manthan+logistics+2012'); await p.keyboard.down('Alt'); await drag(n); await p.keyboard.up('Alt'); await p.waitForTimeout(400); t=await copy(); ok('row, Alt+drag',t.trim()==='U10578RJ2006PTC147813',t+' @'+p.url().slice(21))\nawait fresh('/?q=manthan+logistics+2012'); await n.dblclick(); await p.waitForTimeout(600); console.log('     row, double-click goes to',p.url().slice(21))\nawait fresh('/?q=manthan+logistics+2012'); {const r=await p.locator('.row').nth(1).boundingBox();await p.mouse.move(r.x-30,r.y+3);await p.mouse.down();await p.mouse.move(r.x+400,r.y+20,{steps:5});await p.mouse.move(r.x+r.width+40,r.y+r.height-6,{steps:8});await p.mouse.up()} t=await copy(); ok('whole row, dragged from beside it',t.includes('U10578RJ2006PTC147813')&&!t.includes('U98736'),t)\nawait fresh('/?q=manthan+logistics+2012'); await p.keyboard.press('Control+A'); t=await copy(); ok('select all has 7 plain numbers',(t.match(/U\\d{5}[A-Z]{2}\\d{4}P[TL]C\\d{6}/g)||[]).length===7)\n// find\nfor(const u of ['/?q=manthan+logistics','/company/'+N,'/?q=U16488TG1997PTC100658']){await fresh(u);ok('find in page '+u,await p.evaluate(n=>window.find(n),N),await p.evaluate(()=>getSelection().toString()))}\n// screen reader tree\nconst cdp=await c.newCDPSession(p); const tree=async u=>{await fresh(u);const {nodes}=await cdp.send('Accessibility.getFullAXTree');return nodes.filter(x=>!x.ignored).map(x=>[x.role?.value,x.name?.value,x.parentId])}\nlet a=await tree('/company/'+N); console.log('ax company page',a.filter(x=>/U16488|TG|100685/.test(x[1]||'')&&x[0]!=='RootWebArea').map(x=>x.slice(0,2)))\na=await tree('/?q=manthan+logistics+2012'); console.log('ax row',a.filter(x=>x[0]==='link'&&/U36240/.test(x[1])).map(x=>x[1]), a.filter(x=>/^U36240/.test(x[1])).map(x=>x.slice(0,2)))\n// reduced motion\nfor(const m of ['reduce','no-preference']){await p.emulateMedia({reducedMotion:m});await fresh('/?q=kaveriya');console.log('motion',m,await p.evaluate(()=>[...document.querySelectorAll('*')].filter(e=>{const s=getComputedStyle(e);return s.animationName!=='none'||(s.transitionProperty!=='none'&&parseFloat(s.transitionDuration)>0)}).length),'moving elements')}\nawait b.close()\nE\n$S/serve.sh && timeout 120 node $S/sel.mjs",
+  "description": "Rebuild and test selecting, copying, finding numbers",
+  "timeout": 300000
+}
+``````
+
+_Tool output: 1935 characters, not included._
+
+**Tool call: Bash**
+
+``````json
+{
+  "command": "cd /home/rajarshi-verma/Desktop/filesure; S=/tmp/claude-1000/s/426679211475/scratchpad/app; python3 -I - <<'E'\ndef ed(f,L):\n    t=open(f).read()\n    for a,b in L:\n        assert t.count(a)==1,(f,t.count(a),a);t=t.replace(a,b)\n    open(f,'w').write(t)\ns=open('app/CompanyRow.tsx').read();i=s.index('    <span className=\"number\" role=\"img\"');j=s.index('    </span>\\n  )\\n}',i)\nb=s[i:j].split('\\n',1)\ns=s[:i]+b[0]+'\\n      <span aria-hidden=\"true\">\\n'+''.join('  '+l for l in b[1].splitlines(True))+'      </span>\\n'+s[j:]\nopen('app/CompanyRow.tsx','w').write(s)\ned('app/styles.css',[(\"clip-path: inset(50%); white-space: nowrap; }\\n.wide\",\"clip-path: inset(50%); white-space: nowrap; }\\n.hidden, .view { user-select: none; } /* a copied row holds only the company's own facts */\\n.wide\")])\nS='/tmp/claude-1000/s/426679211475/scratchpad/app/'\ned(S+'act.mjs',[(\"Tab reaches\",\"Tab reaches\"),])if False else None\nt=open(S+'act.mjs').read()\ni=t.index(\"await step('waiting'\");j=t.index(\"srv.kill(); proxy\")\nt=t[:i]+r\"\"\"\nconst S='http://localhost:3108', act=p=>p.evaluate(()=>document.activeElement.tagName+' '+document.activeElement.textContent.slice(0,40)), live=p=>p.locator('body > [role=status]').textContent()\nconst down=()=>new Promise(r=>{proxy.close(()=>r());socks.forEach(s=>s.destroy())}), up=()=>new Promise(r=>proxy.listen(3199,r))\nconst sizes=[[390,844],[768,900],[1440,900]]\nconst shots=async(p,n)=>{for(const [width,height] of sizes){await p.setViewportSize({width,height});await p.waitForTimeout(120);await p.screenshot({path:`${OUT}/${n}-${width}.png`})}}\nawait step('waiting',async()=>{\n  const p=await desk.newPage(); await p.goto(S+'/?q=manthan+logistics+2012'); await p.locator('.row').first().waitFor(); await p.waitForLoadState('networkidle')\n  delay=1500; await p.locator('#q').fill('kaveriya'); await p.keyboard.press('Enter'); await p.getByRole('button',{name:'Searching…'}).waitFor(); await p.waitForTimeout(350)\n  ok('old results dimmed, own title',/manthan/.test(await h1(p))&&await p.locator('.results').evaluate(e=>getComputedStyle(e).opacity)==='0.5'); ok('waiting is announced',await live(p)==='Searching…',await live(p)); await shots(p,'waiting')\n  await p.getByRole('heading',{level:1,name:/kaveriya/}).waitFor(); await p.waitForTimeout(100); ok('results announced',/28 companies/.test(await live(p)),await live(p)); ok('focus stays in the search box',/INPUT/.test(await act(p)),await act(p))\n  delay=700; await p.locator('.row').first().focus(); await p.keyboard.press('Enter'); await p.waitForTimeout(400); ok('opening a company dims and is announced',await live(p)==='Opening…'&&await p.locator('.results[aria-busy=true]').count()===1,await live(p)); ok('Search button still says Search',await p.getByRole('button',{name:'Search',exact:true}).count()===1)\n  await p.waitForURL(/company/); await p.locator('.facts').waitFor(); await p.waitForTimeout(100); ok('focus on the company name',/^H1 Kaveriya/.test(await act(p)),await act(p)); ok('old announcement gone',await live(p)==='',await live(p))\n  await p.getByRole('link',{name:/Back to results/}).click(); await p.locator('.results .row').first().waitFor(); await p.waitForTimeout(100); ok('focus on results heading after Back to results',/^H1 28/.test(await act(p)),await act(p))\n  delay=0; await down(); await p.locator('.row').nth(1).click(); await p.getByRole('heading',{name:'This page did not load'}).waitFor(); await p.waitForTimeout(100); ok('company fails after a click: focus on the message',/^H1 This page/.test(await act(p)),await act(p)); await shots(p,'page-failed')\n  await p.getByRole('button',{name:'Try again'}).click(); await p.waitForTimeout(500); ok('company retry while still down keeps the message',await p.getByRole('button',{name:'Try again'}).count()===1); await up(); await p.getByRole('button',{name:'Try again'}).click(); await p.locator('.facts').waitFor({timeout:5000}); await p.waitForTimeout(100); ok('company retry recovers, focus on name',/^H1 Kaveriya/.test(await act(p)),await act(p))\n})\nawait step('failed search',async()=>{\n  const p=await desk.newPage(); await p.goto(S+'/?q=kaveriya&status=Active'); await p.locator('.row').first().waitFor(); await p.waitForLoadState('networkidle'); await down()\n  await p.locator('#q').fill('manthan logistics 2012'); await p.keyboard.press('Enter'); await p.getByRole('heading',{name:'The search did not work'}).waitFor(); await p.waitForTimeout(100)\n  ok('failure announced',/did not work/.test(await live(p)),await live(p)); ok('text kept, focus in the box',await p.locator('#q').inputValue()==='manthan logistics 2012'&&/INPUT/.test(await act(p)),await act(p)); await shots(p,'search-failed')\n  const u=p.url(); const again=p.getByRole('link',{name:'Try again'}); await again.focus(); await p.keyboard.press('Enter'); await p.waitForTimeout(600); ok('retry while still down: message stays',await again.count()===1&&p.url()===u); ok('and is announced again, focus not lost',/did not work/.test(await live(p))&&!/BODY/.test(await act(p)),await live(p)+' '+await act(p))\n  await up(); delay=500; await again.click(); await p.waitForTimeout(250); ok('retry says Searching…',await p.getByRole('button',{name:'Searching…'}).count()===1); await p.getByRole('heading',{name:/7 companies/}).waitFor({timeout:6000}); await p.waitForTimeout(100); ok('retry recovers with the same search',p.url()===u); ok('focus on the results heading',/^H1 7/.test(await act(p)),await act(p)); delay=0\n  // the same on a first visit that failed, and with a filter\n  await down(); const q=await desk.newPage(); await q.goto(S+'/?q=kaveriya&status=Active'); await q.getByRole('link',{name:'Try again'}).waitFor(); await q.waitForLoadState('networkidle'); await up(); await q.getByRole('link',{name:'Try again'}).click(); await q.getByRole('heading',{name:/12 of 28/}).waitFor({timeout:6000}); ok('retry keeps the filter',/status=Active/.test(q.url()))\n})\nawait step('first visit',async()=>{ delay=900; for(const [width,height] of sizes){const p=await desk.newPage();await p.setViewportSize({width,height});p.goto(S+'/?q=harbourly+electricals').catch(()=>{});await p.locator('.loading').waitFor();await p.waitForTimeout(250);await p.screenshot({path:`${OUT}/loading-${width}.png`});if(width===390){const a=(await p.locator('.loading > div').boundingBox()).y;await p.locator('.row').first().waitFor();console.log('     skeleton top',a,'rows top',(await p.locator('.rows').first().boundingBox()).y)}await p.close()}})\n\"\"\"+t[j:]\nopen(S+'act.mjs','w').write(t)\nE\nnpx tsc --noEmit; $S/serve.sh && timeout 100 node $S/sel.mjs | grep -E \"FAIL|whole|ax|image|Text\"; DBPORT=$(cat $S/dbport) timeout 170 node $S/act.mjs",
+  "description": "Rebuild and test focus, retry, waiting and copying",
+  "timeout": 400000
+}
+``````
+
+_Tool output: 2575 characters, not included._
+
+**Tool call: Bash**
+
+``````json
+{
+  "command": "S=/tmp/claude-1000/s/426679211475/scratchpad/app; cd $S; mkdir -p con; cat > con.mjs <<'E'\nimport { createRequire } from 'node:module'\nimport fs from 'node:fs'\nconst { chromium } = createRequire('/home/rajarshi-verma/Desktop/filesure/package.json')('@playwright/test')\nconst B='http://localhost:3107',b=await chromium.launch(),out=[];let k=0\nconst T={ // name: [selector, kind]\n start:[['headline','.start h1'],['help text','.start main > p'],['placeholder','#q','ph'],['\"Try an example\"','.start h2'],['example label','.examples span'],['example text','.examples strong'],['dataset label','.dataset'],['footer','footer p'],['search icon','.search-card > .icon'],['Search button','.search .primary'],['search box border','.search-card','bd']],\n res:[['count heading','h1'],['notes','.notes p, .shared'],['column headings','.columns span'],['company name','.title'],['\"Formerly\"','.formerly'],['date, state','.date time, .state'],['company number','.number'],['previous-name block','.old-name-match span'],['reason label','.reason-label'],['View','.view span'],['View arrow','.view .icon'],['chip text','.chip'],['chip count','.chip small'],['chip border','.words .chip, .suggestions .chip','bd'],['filter chip border','.applied .chip','bd'],['group count','h2 small'],['filter labels','.menus label'],['filter menu border','.menus select','bd'],['Clear filters','.text-link'],['message text','.message > p'],['tips','.tips li'],['button border','.button','bd'],['clear icon','.clear .icon'],['marked digits','mark'],['compare labels','.compare dt'],['fact labels','.facts dt'],['fictional note','.fictional'],['Back link','.back'],['copy message','.copied'],['Copy border','.number-fact button','bd'],\n  ...['Active','Strike Off','Amalgamated','Under Liquidation'].flatMap(s=>[[s+' text',`.status[data-status=\"${s}\"]`],[s+' icon',`.status[data-status=\"${s}\"] .icon`]])],\n sheet:[['sheet choice','.sheet label:not(:has(:disabled)) span'],['sheet count','.sheet label:not(:has(:disabled)) small'],['disabled choice','.sheet label:has(:disabled) span'],['disabled count','.sheet label:has(:disabled) small'],['close icon','.sheet .icon'],['Show button','.sheet .primary'],['Clear border','.sheet-end button:not(.primary)','bd'],['Filters button border','.open-filters','bd']]}\nasync function take(p,list,tag=''){\n const m=await p.evaluate(list=>list.flatMap(([n,s,kind])=>[...document.querySelectorAll(s)].slice(0,40).map(e=>{const r=e.getBoundingClientRect(),c=getComputedStyle(e,kind==='ph'?'::placeholder':null);return{n,kind,color:kind==='bd'?c.borderTopColor:c.color,r:[r.x,r.y,r.width,r.height]}}).filter(x=>x.r[2]>2&&x.r[0]>=0&&x.r[1]>=0&&x.r[0]+x.r[2]<=innerWidth&&x.r[1]+x.r[3]<=innerHeight)),list)\n const st=await p.addStyleTag({content:'*,*::placeholder{color:transparent!important;-webkit-text-fill-color:transparent!important;transition:none!important}.icon{stroke:transparent!important}'})\n const f=`con/${k++}.png`;await p.waitForTimeout(50);await p.screenshot({path:f});await st.evaluate(e=>e.remove());out.push({f,tag,m})}\nconst w={1440:900,768:900,390:844}\nfor(const [x,y] of Object.entries(w)){const c=await b.newContext({viewport:{width:+x,height:3000}});const p=await c.newPage()\n await p.setViewportSize({width:+x,height:y});await p.goto(B+'/',{waitUntil:'networkidle'});await take(p,T.start,'start')\n if(x==='1440'){const s=p.locator('.search .primary');for(const st of ['hover','focus','pressed']){if(st==='hover')await s.hover();if(st==='focus'){await p.mouse.move(0,0);await p.locator('#q').focus();await p.keyboard.press('Tab')}if(st==='pressed'){await s.hover();await p.mouse.down()}await p.waitForTimeout(250);await take(p,[['Search button, '+st,'.search .primary']],st)}await p.mouse.up()}\n await p.setViewportSize({width:+x,height:3000})\n for(const u of ['/?q=kaveriya','/?q=manthan+logistics+kerala+1997&status=Active','/?q=manthan+logistics+kerala+1997','/?q=kaveriya+agro','/?q=asdfgh','/?q=U16488TG1997PTC100658','/company/U16488TG1997PTC100685','/company/X']){await p.goto(B+u,{waitUntil:'networkidle'});if(u.includes('/company/U')){await p.getByRole('button',{name:/Copy/}).click();await p.waitForTimeout(200)}await take(p,T.res)\n  if(u==='/?q=kaveriya'&&x!=='390'){const r=p.locator('.row');for(const i of [0,2,4,5]){await r.nth(i).hover();await p.waitForTimeout(200);await take(p,T.res.filter(t=>/text|View|name|Formerly/.test(t[0])))}await p.mouse.move(0,0)}}\n if(x==='390'){await p.setViewportSize({width:390,height:844});await p.goto(B+'/?q=manthan+logistics+2012&status=Active',{waitUntil:'networkidle'});await take(p,[T.sheet.at(-1)]);await p.locator('.open-filters').click();await take(p,T.sheet)}\n await c.close()}\nfs.writeFileSync('con/m.json',JSON.stringify(out));await b.close()\nE\ncat > con.py <<'E'\nimport json,re\nfrom PIL import Image\ndef L(c):\n    c=[x/255 for x in c[:3]];c=[x/12.92 if x<=.04045 else((x+.055)/1.055)**2.4 for x in c];return .2126*c[0]+.7152*c[1]+.0722*c[2]\ndef C(a,b):\n    a,b=sorted((L(a),L(b)),reverse=True);return(a+.05)/(b+.05)\nworst={}\nfor s in json.load(open('con/m.json')):\n    im=Image.open(s['f']).convert('RGB')\n    for e in s['m']:\n        col=[float(x) for x in re.findall(r'[\\d.]+',e['color'])][:3];x,y,w,h=e['r']\n        if e['kind']=='bd': # just outside and just inside the edge, middle of the top side\n            px=[im.getpixel((int(x+w*f),int(yy))) for f in(.3,.5,.7) for yy in(max(0,y-2),y+2.5)]\n        else:\n            r=im.crop((int(x)+1,int(y)+1,max(int(x)+2,int(x+w)-1),max(int(y)+2,int(y+h)-1)));px=[c for _,c in r.getcolors(1<<20)]\n        v,p=min((C(col,q),q) for q in px)\n        if v<worst.get(e['n'],(99,))[0]: worst[e['n']]=(v,'#%02x%02x%02x'%tuple(int(i) for i in col),'#%02x%02x%02x'%p,s['tag'],s['f'])\nfor n,v in worst.items():\n    need=3 if 'icon' in n or 'border' in n or 'arrow' in n else 4.5\n    print(f\"{'ok  ' if v[0]>=need else 'FAIL'} {v[0]:5.2f} {n:28}{v[1]} on {v[2]} {v[3]}\")\nE\ntimeout 150 node con.mjs && python3 con.py",
+  "description": "Measure contrast of text, icons and borders",
+  "timeout": 200000
+}
+``````
+
+_Tool output: 262 characters, not included._
+
+**Tool call: Bash**
+
+``````json
+{
+  "command": "S=/tmp/claude-1000/s/426679211475/scratchpad/app; cd $S; sed -i \"s/e\\['kind'\\]/e.get('kind')/\" con.py; python3 con.py"
+}
+``````
+
+_Tool output: 3675 characters, not included._
+
+**Tool call: Bash**
+
+``````json
+{
+  "command": "cd /home/rajarshi-verma/Desktop/filesure; S=/tmp/claude-1000/s/426679211475/scratchpad/app; sed -i 's/--control: #8b8f99; .*/--control: #7d818b; \\/* at least 3:1, also on the start page tint: the edges of controls *\\//' app/styles.css; grep -n -- \"--control:\" app/styles.css\npython3 - <<'E'\np='/tmp/claude-1000/s/426679211475/scratchpad/app/con.mjs';t=open(p).read()\na=\"const r=e.getBoundingClientRect(),\"\nassert a in t\nt=t.replace(a,\"let r=e.getBoundingClientRect();if(kind!=='bd'&&!e.matches('.icon,input')){const g=document.createRange();const tw=document.createTreeWalker(e,4);const n0=tw.nextNode();if(n0){g.selectNodeContents(n0);r=[...g.getClientRects()].find(q=>q.width>2)??r;r={x:r.x,y:r.y+2,width:r.width,height:r.height-5}}};const \")\nt=t.replace(\",['Filters button border','.open-filters','bd']]}\",\"]}\").replace(\"take(p,[T.sheet.at(-1)])\",\"take(p,[['Filters button border','.open-filters','bd']])\")\nopen(p,'w').write(t)\nE\n$S/serve.sh && cd $S && timeout 150 node con.mjs && python3 con.py",
+  "description": "Darken control borders, rebuild and measure again",
+  "timeout": 300000
+}
+``````
+
+_Tool output: 3771 characters, not included._
+
+## Claude (2026-12-27 20:44 UTC)
+
+All measured values pass now. I'll set the same grey for unavailable choices in the desktop menus, then retake the screenshots and look at the four screens.
+
+**Tool call: Bash**
+
+``````json
+{
+  "command": "cd /home/rajarshi-verma/Desktop/filesure; S=/tmp/claude-1000/s/426679211475/scratchpad/app; sed -i '/^\\.menus select:hover/a .menus option:disabled { color: #71757e; }' app/styles.css\n$S/serve.sh; timeout 280 node $S/check.mjs; DBPORT=$(cat $S/dbport) timeout 170 node $S/act.mjs | grep -v \"^ok\"\ncat > $S/mont.py <<'E'\nfrom PIL import Image\nimport sys\nS='/tmp/claude-1000/s/426679211475/scratchpad/app/'\nD='/home/rajarshi-verma/Desktop/filesure-screenshots/'\ndef m(names,out,h=1000):\n    im=[Image.open(D+n+'.png').convert('RGB') for n in names]; im=[i.crop((0,0,i.width,min(i.height,h))) for i in im]\n    o=Image.new('RGB',(sum(i.width+20 for i in im),max(i.height for i in im)),'#888');x=0\n    for i in im:o.paste(i,(x,0));x+=i.width+20\n    o.save(S+out)\nm(['company-390','loading-390','search-failed-390','not-found-390'],'n1.png')\nm(['company-768','loading-768'],'n2.png')\nm(['search-failed-768','not-found-768'],'n3.png')\nm(['start-390','start-768','page-failed-390'],'n4.png')\nE\npython3 $S/mont.py",
+  "description": "Rebuild, recheck, and retake the screenshots",
+  "timeout": 600000
+}
+``````
+
+**Tool call: Read**
+
+``````json
+{
+  "file_path": "/tmp/claude-1000/s/426679211475/scratchpad/app/n1.png"
+}
+``````
+
+**Tool call: Read**
+
+``````json
+{
+  "file_path": "/tmp/claude-1000/s/426679211475/scratchpad/app/n2.png"
+}
+``````
+
+**Tool call: Read**
+
+``````json
+{
+  "file_path": "/tmp/claude-1000/s/426679211475/scratchpad/app/n4.png"
+}
+``````
+
+**Tool call: Read**
+
+``````json
+{
+  "file_path": "/home/rajarshi-verma/Desktop/filesure-screenshots/company-1440.png"
+}
+``````
+
+**Tool call: Read**
+
+``````json
+{
+  "file_path": "/home/rajarshi-verma/Desktop/filesure-screenshots/loading-1440.png"
+}
+``````
+
+**Tool call: Read**
+
+``````json
+{
+  "file_path": "/home/rajarshi-verma/Desktop/filesure-screenshots/search-failed-1440.png"
+}
+``````
+
+_Tool output: 659 characters, not included._
+
+_Tool output: 115380 characters, not included._
+
+_Tool output: 34384 characters, not included._
+
+_Tool output: 39972 characters, not included._
+
+_Tool output: 118848 characters, not included._
+
+_Tool output: 143820 characters, not included._
+
+_Tool output: 414716 characters, not included._
+
+**Tool call: Bash**
+
+``````json
+{
+  "command": "cd /home/rajarshi-verma/Desktop/filesure; S=/tmp/claude-1000/s/426679211475/scratchpad/app; python3 -I - <<'E'\ndef ed(f,L):\n    t=open(f).read()\n    for a,b in L:\n        assert t.count(a)==1,(f,t.count(a),a);t=t.replace(a,b)\n    open(f,'w').write(t)\ned('app/styles.css',[\n (\"  header .search input { height: 40px; }\\n\",\"\"),\n (\"main > p { max-width: 560px;\",\"main > p { max-width: 540px;\"),\n (\"grid-template-columns: 1fr 1fr 2fr; gap: 20px 32px; margin-top: 24px; padding: 20px 24px;\",\"grid-template-columns: 1fr 1fr 2fr; gap: 36px 24px; margin-top: 24px; padding: 20px 24px 24px;\"),\n (\".number-fact dd { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; }\\n.number-fact button { font-size: 15px; }\",\n  \".number-fact dd { position: relative; display: flex; align-items: center; gap: 16px; }\\n.number-fact button { margin: -10px 0; font-size: 15px; } /* taller than its line, without moving the number out of line with the other facts */\"),\n (\".copied { flex-basis: 100%; min-height: 23px;\",\".copied { position: absolute; top: calc(100% + 9px); white-space: nowrap; /* in the space between the rows, so nothing moves */\"),\n (\"  .facts { grid-template-columns: 1fr 1fr; gap: 16px; padding: 16px; }\\n\",\"\"),\n (\"  .number-fact { grid-column: 1 / -1; padding: 16px 0; border: solid var(--line); border-width: 1px 0; }\\n\",\"\"),\n (\"  .facts dd, .facts .number { font-size: 16px; }\\n  .copied { font-size: 14px; }\\n\",\"  .facts dd, .facts .number { font-size: 16px; }\\n\"),\n (\"/* Phones: stacked rows\",\"\"\"/* The company number gets its own line among the facts. */\n@media (max-width: 767px) {\n  .facts { grid-template-columns: 1fr 1fr; gap: 16px; padding: 16px; }\n  .number-fact { grid-column: 1 / -1; padding: 16px 0 40px; border: solid var(--line); border-width: 1px 0; }\n  .copied { font-size: 14px; }\n}\n\n/* Phones: stacked rows\"\"\"),\n])\ned('app/error.tsx',[(\"import { Header }\",\"import { useSearchParams } from 'next/navigation'\\nimport { Header }\"),\n (\"import { PageHeading\",\"import { readSearch } from './links.ts'\\nimport { PageHeading\"),\n (\"useNavigation()\\n\",\"useNavigation()\\n  const { q } = readSearch(Object.fromEntries(useSearchParams()))\\n\"),('<Header q=\"\" />','<Header q={q} />')])\nE\nnpx tsc --noEmit; cat >> $S/mont.py <<'E'\nE\ncat > $S/co.mjs <<'E'\nimport { createRequire } from 'node:module'\nconst { chromium } = createRequire('/home/rajarshi-verma/Desktop/filesure/package.json')('@playwright/test')\nconst b=await chromium.launch()\nfor(const w of [320,360,390,640,767,768,820,1000,1440]){const p=await (await b.newContext({viewport:{width:w,height:900}})).newPage()\n await p.goto('http://localhost:3107/company/U16488TG1997PTC100685?q=manthan+logistics',{waitUntil:'networkidle'})\n const h=()=>p.evaluate(()=>document.documentElement.scrollHeight);const a=await h()\n const seen=[];for(const fail of [false,true]){if(fail)await p.evaluate(()=>{navigator.clipboard.writeText=()=>Promise.reject()});else await p.evaluate(()=>{navigator.clipboard.writeText=()=>Promise.resolve()})\n await p.getByRole('button',{name:/Copy/}).click();await p.waitForTimeout(250)\n seen.push(await p.evaluate(()=>{const R=e=>document.querySelector(e).getBoundingClientRect();const m=R('.copied'),f=R('.facts'),n=R('.number-fact .number'),d=R('.facts time'),btn=R('.number-fact button');const others=[...document.querySelectorAll('.facts dt,.facts time,.facts .number,.facts .status,.facts button')].filter(e=>{const r=e.getBoundingClientRect();return r.left<m.right&&m.left<r.right&&r.top<m.bottom-1&&m.top<r.bottom-1}).map(e=>e.textContent);return JSON.stringify([document.querySelector('.copied').textContent.slice(0,14),'inside',m.right<=f.right&&m.bottom<=f.bottom,'hits',others,'copy on line',btn.top<n.bottom,'dy',Math.round(n.top+n.height/2-d.top-d.height/2)])}))\n if(!fail&&[390,768,1440].includes(w))await p.screenshot({path:`/home/rajarshi-verma/Desktop/filesure-screenshots/company-copied-${w}.png`})}\n console.log(w,'height same',a===await h(),...seen)}\nawait b.close()\nE\n$S/serve.sh && node $S/co.mjs",
+  "description": "Fix company facts layout, rebuild, and measure it",
+  "timeout": 300000
+}
+``````
+
+_Tool output: 1651 characters, not included._
+
+## Claude (2026-12-27 20:48 UTC)
+
+Only the failure message at 320px spills out, so I'll let it wrap there. I'll also bring the spec document up to date, then do the final run.
+
+**Tool call: Bash**
+
+``````json
+{
+  "command": "cd /home/rajarshi-verma/Desktop/filesure; S=/tmp/claude-1000/s/426679211475/scratchpad/app; python3 -I - <<'E'\ndef ed(f,L):\n    t=open(f).read()\n    for a,b in L:\n        assert t.count(a)>=1,(f,a);t=t.replace(a,b)\n    open(f,'w').write(t)\ned('app/styles.css',[(\"  .sheet fieldset { grid-template-columns: 1fr; }\\n\",\"  .sheet fieldset { grid-template-columns: 1fr; }\\n  .number-fact { padding-bottom: 58px; }\\n  .copied { white-space: normal; }\\n\")])\ned('docs/wireframes-v2.md',[\n(\"# Wireframes, second version: everything needed to draw them\",\"# Screens: what each one shows and says\"),\n(\"\"\"**Status, 27 Dec 2026.** The user approved the behaviour in section 4. Items marked **Decided** were settled by the user. Wording and layout not marked that way are the designer's proposal and still open.\n\n**Drawn** as temporary HTML/CSS wireframes outside this project, on desktop and mobile. The user is still reviewing the layouts of 2a, 2c, 3a and 8a, and the other screens reuse their pieces. The Figma file stays as it is.\"\"\",\n\"\"\"**Status, 28 Dec 2026.** The user approved the behaviour in section 4, the layouts, and the overall design direction. The pages are built in `app/`, and this file describes what they show. Final visual feedback is still to come. Items marked **Decided** were settled by the user.\n\n**Sizes in this file are from the wireframes.** The built sizes and colours are in `app/styles.css`. Section 1 only matters if Figma is used again.\"\"\"),\n(\"\"\"**Search box.** Label \"Company name or number\", filled with the search text shown for each screen. Desktop has a \"Search\" button. Mobile has a 44 by 44 icon button named \"Search\" and another named \"Clear search\".\"\"\",\n\"\"\"**Search box.** Label \"Company name or number\", filled with the search text shown for each screen. A \"Search\" button, and a cross named \"Clear search\" when something is typed.\"\"\"),\n(\"\"\"Desktop: two menus, \"State: Any\" and \"Status: Any\", on the result count's line.\"\"\",\"\"\"640px and wider: two menus, \"State\" and \"Status\", on the result count's line.\"\"\"),\n(\"\"\"Any likeness to a real company is accidental.\"\n\n### Result row\"\"\",\"\"\"Any likeness to a real company is accidental.\" and \"An independent demo, not a FileSure product.\" (**Decided**)\n\n### Result row\"\"\"),\n(\"- **Desktop:** aligned columns: name (takes the remaining width), incorporated 104, state 116, company number 190, status 136, then \\\"View\\\" with a right arrow. Column headings above the first row.\",\n\"\"\"- **1000px and wider:** aligned columns: name (takes the remaining width), incorporated, state, company number, status, then \"View\" with a right arrow (only the arrow below 1200px). Column headings above the first row.\n- **640 to 999px (Decided: a layout of its own):** two lines. Line 1: name, status, arrow. Line 2: date, state and company number, lined up from row to row.\"\"\"),\n(\"- **Mobile:** stacked. Line 1\",\"- **Below 640px:** stacked. Line 1\"),\n(\"- Never write \\\"Best match\\\".\",\"\"\"- **Company numbers (Decided)** are grouped by small gaps: `U16488 TG 1997 PTC 100685`. The gaps are CSS only, so copying, selecting and finding in the page use the plain number, and screen readers get one value.\n- **Status (Decided):** every status has its own words, icon and colour. Active green, Strike Off red, Under Liquidation amber, Amalgamated grey.\n- Never write \"Best match\".\"\"\"),\n(\"\"\"- Help: \"Search by name, previous name or company number. Spelling mistakes are fine.\\\"\"\"\",\"\"\"- Text (**Decided**): \"Search by company name, previous name or company number. Even if you're unsure of the spelling.\\\"\"\"\"),\n(\"\"\"- Under the search box: \"Try an example\", with three links: \"manthan logistics 2012\", \"harbourly electricals\", \"U16488TG1997PTC100685\".\"\"\",\n\"\"\"- Under the search box: \"Try an example\", with four links: \"A shared name: manthan logistics 2012\", \"A previous name: harbourly electricals\", \"A misspelt name: jaldara trading\", \"A company number: U16488TG1997PTC100685\".\"\"\"),\n(\"- Make TG1997 bold inside each number.\",\"- Mark TG1997 inside each number, with bold, a line under it and colour.\"),\n(\"Make the whole number bold in the row.\",\"Mark the whole number in the row.\"),\n(\"- Message: \\\"Type at least 5 characters of the company number.\\\"\",\"- Title: \\\"Type at least 5 characters of the company number\\\"\"),\n(\"- Beside the headings, in grey: \\\"1 character is different\\\" and \\\"2 characters are different\\\".\\n\",\"\"),\n(\"Mark the last character of each with a box and bold, not by colour alone.\",\"Mark the last character of each with bold and a line under it, not by colour alone.\"),\n(\"mark the characters that differ with a box and bold.\",\"mark the characters that differ in the same way.\"),\n(\"\"\"- One line under it: \"5 share the exact name Manthan Logistics Private Limited\"\n- That 5 counts the whole dataset, so it stays 5 when a filter hides some of them.\"\"\",\"\"\"- One line under it: \"5 companies in the full dataset share the exact name Manthan Logistics Private Limited\"\n- **Decided:** while a filter is on, this line names the full dataset, because the 5 does not change when a filter hides some of them.\"\"\"),\n(\"\"\"- Count: \"0 of 1 company\"\n- Title: \"No companies match these filters\"\n- Text: \"1 company matches without them.\"\n- One button: \"Clear filters\". It is not repeated beside the chip.\"\"\",\"\"\"- Title (**Decided**): \"1 matching company is hidden by your filters\". With more: \"7 matching companies are hidden by your filters\".\n- The filters stay, with the chip \"Kerala\" and \"Clear filters\" beside it.\"\"\"),\n(\"and three grey row shapes the size of real rows.\",\"and four grey row shapes.\"),\n(\"\"\"on mobile too. The button says \"Searching…\" on desktop and shows a turning ring on mobile, named \"Searching…\" for screen readers.\"\"\",\"\"\"and the button says \"Searching…\".\n- Opening a company dims the results in the same way. Screen readers hear \"Opening…\".\"\"\"),\n(\"\"\"- Button: \"Try again\"\n\n### 8a\"\"\",\"\"\"- \"Try again\" repeats the same search, with its filters.\n- A company page that cannot load says \"This page did not load\", \"Please try again.\", with a \"Try again\" button.\n\n### 8a\"\"\"),\n(\"Incorporated 23 October 1997\",\"Incorporated 23 Oct 1997\"),\n(\"appear beside the button, or under it on mobile, and are\",\"appear under the number, and are\"),\n(\"\"\"- Text: \"No company here has the number in this address.\\\"\"\"\",\"\"\"- Text: \"There is no company or page at this address.\\\"\"\"\"),\n(\"\"\"- Over 200 characters or 20 words: \"Use a shorter search: up to 20 words and 200 characters\\\"\"\"\",\"\"\"- Over 200 characters or 20 words: title \"Use a shorter search\", text \"Up to 20 words and 200 characters.\\\"\"\"\"),\n(\"- Messages sit directly under the box, and the typed text stays in it.\",\"- The typed text always stays in the box.\"),\n(\"\\n**Still open:** wording and layout not marked **Decided**, including the sticky filter bar's design.\\n\",\"\"),\n])\nE\ngrep -rn \"wireframes-v2\" --include=*.md . 2>/dev/null | grep -v node_modules | head -4\nsed -i \"s/if(!fail&&\\[390/if(w===320\\&\\&fail)await p.screenshot({path:'c320.png'});if(!fail\\&\\&[390/\" $S/co.mjs\n$S/serve.sh; cd $S; node co.mjs | cut -c1-230 | head -2; timeout 280 node check.mjs; DBPORT=$(cat dbport) timeout 170 node act.mjs | grep -vE \"^ok|200 \"; timeout 100 node sel.mjs | grep -E \"FAIL\"; node con.mjs && python3 con.py | grep -c ok; python3 con.py | grep FAIL; python3 mont.py; rm -f /home/rajarshi-verma/Desktop/filesure-screenshots/tmp*",
+  "description": "Update the spec, rebuild, run every check again",
+  "timeout": 600000
+}
+``````
+
+**Tool call: Bash**
+
+``````json
+{
+  "command": "timeout 280 npm run test:e2e 2>&1 | grep -E \"✓|✘|passed|failed|Error|error\" ; kill $(cat /tmp/claude-1000/s/426679211475/scratchpad/app/server.pid); git status --short",
+  "description": "Run the project browser tests; stop my server",
+  "timeout": 300000
+}
+``````
+
+**Tool call: Read**
+
+``````json
+{
+  "file_path": "/home/rajarshi-verma/Desktop/filesure-screenshots/company-copied-1440.png"
+}
+``````
+
+**Tool call: Read**
+
+``````json
+{
+  "file_path": "/tmp/claude-1000/s/426679211475/scratchpad/app/n1.png"
+}
+``````
+
+**Tool call: Read**
+
+``````json
+{
+  "file_path": "/tmp/claude-1000/s/426679211475/scratchpad/app/n4.png"
+}
+``````
+
+_Tool output: 13207 characters, not included._
+
+_Tool output: 2632 characters, not included._
+
+_Tool output: 118160 characters, not included._
+
+_Tool output: 413744 characters, not included._
+
+_Tool output: 146616 characters, not included._
+
+**Tool call: Bash**
+
+``````json
+{
+  "command": "cd /home/rajarshi-verma/Desktop/filesure; S=/tmp/claude-1000/s/426679211475/scratchpad/app; python3 -I - <<'E'\np='app/styles.css';t=open(p).read()\na=\"  .number-fact { padding-bottom: 58px; }\\n  .copied { white-space: normal; }\\n\";assert a in t\nt=t.replace(a,\"\")\nb=\"@media (max-width: 359px) {\";assert t.count(b)==1\nt=t.replace(b,\"\"\"/* \"Copy\" no longer fits beside the number, so it goes under it, with its confirmation beside it. */\n@media (max-width: 383px) {\n  .number-fact { padding-bottom: 16px; }\n  .number-fact dd { flex-wrap: wrap; gap: 10px 12px; }\n  .number-fact button { margin: 0; }\n  .copied { position: static; flex: 1; white-space: normal; }\n}\n\n\"\"\"+b);open(p,'w').write(t)\np='/tmp/claude-1000/s/426679211475/scratchpad/app/co.mjs';t=open(p).read()\nt=t.replace(\"m.right<=f.right&&\",\"m.right<=f.right&&btn.right<=f.right-12&&R('.facts .number').right<=f.right-12&&\").replace(\"[320,360,390,\",\"[320,345,360,375,383,384,390,\").replace(\"'copy on line',btn.top<n.bottom,\",\"\")\nopen(p,'w').write(t)\nE\n$S/serve.sh; cd $S; node co.mjs; sed \"s#^for(const w of.*##\" check.mjs >/dev/null; timeout 280 node check.mjs; kill $(cat server.pid)\ncd /home/rajarshi-verma/Desktop/filesure; timeout 280 npm run test:e2e 2>&1 | grep -E \"✘|passed|failed|Error:\"; npx tsc --noEmit && echo types ok; ls -la $S/c320.png; ls /home/rajarshi-verma/Desktop/filesure-screenshots | wc -l",
+  "description": "Fix the narrow company page and rerun the tests",
+  "timeout": 600000
+}
+``````
+
+**Tool call: TaskStop**
+
+``````json
+{
+  "task_id": "b1b9frm11"
+}
+``````
+
+**Tool call: Read**
+
+``````json
+{
+  "file_path": "/tmp/claude-1000/s/426679211475/scratchpad/app/c320.png"
+}
+``````
+
+_Tool output: 1989 characters, not included._
+
+_Tool output: 157 characters, not included._
+
+_Tool output: 76152 characters, not included._
+
+## Claude (2026-12-27 20:57 UTC)
+
+At 375px, a common iPhone width, the confirmation still moves the page, because Copy just fits beside the number there. I'll give the number the full line on all of those widths.
+
+**Tool call: Bash**
+
+``````json
+{
+  "command": "cd /home/rajarshi-verma/Desktop/filesure; S=/tmp/claude-1000/s/426679211475/scratchpad/app\nsed -i 's/^  \\.number-fact dd { flex-wrap: wrap; gap: 10px 12px; }/&\\n  .number-fact .number { flex: 0 0 100%; }/; s/^\\.back { display: inline-flex;/.back { padding: 6px 0; display: inline-flex;/' app/styles.css; grep -c \"flex: 0 0 100%; }$\\|^.back { padding\" app/styles.css\nnpm run local > $S/local.log 2>&1 & L=$!\nfor i in $(seq 60); do grep -q ^DATABASE_URL $S/local.log && break; sleep 1; done\nP=$(grep -oP '127.0.0.1:\\K\\d+' $S/local.log); DB=[database address removed] $S/serve.sh; cd $S; node co.mjs | grep -E \"false|^3\"; timeout 280 node check.mjs; DBPORT=$P timeout 170 node act.mjs | grep -vE \"^ok|200 \"; kill $(cat server.pid); kill -INT $L; pkill -INT -P $L; sleep 2; ss -ltnp | grep -E \":(3107|3108|3199|$P)\\b\"\ncd /home/rajarshi-verma/Desktop/filesure; timeout 200 npm run test:e2e 2>&1 | grep -E \"✘|passed|failed|Error:\"; pgrep -af \"scripts/db.ts local\"; wc -l app/*.ts* app/styles.css app/company/*/page.tsx | tail -1; ls /home/rajarshi-verma/Desktop/filesure-screenshots | tr '\\n' ' '",
+  "description": "Fix 375px, rerun all checks, stop my servers",
+  "timeout": 600000
+}
+``````
+
+**Tool call: SendMessage**
+
+``````json
+{
+  "to": "search-engineer",
+  "summary": "Headline and wording changes for your tests",
+  "message": "The four remaining screens are finished in app/ (uncommitted). What changed for your tests:\n\n- Start page: the h1 is \"Find the right company\". The text under it is \"Search by company name, previous name or company number. Even if you're unsure of the spelling.\" (straight apostrophe).\n- Company numbers: each is now one element with role=\"img\" and the plain number as its label, so you can use getByRole('img', { name: 'U16488TG1997PTC100685' }). The text inside is the plain number too, so your toContainText checks still work.\n- Opening a company dims the current page. The hidden status at the top of the body says \"Opening…\". The Search button keeps saying \"Search\".\n- \"Try again\" after a failed search is still a link. It now searches again without reloading the whole page.\n- \"Try again\" on a company page is still a button. It reads \"Opening…\" while it retries.\n- When the control that was used disappears, focus moves to the h1.\n\nOne gap you may want to cover: nothing in test/e2e checks 360 or 375 px. I found and fixed a fault there: the Copy button and its confirmation on the company page. Your 320 px test caught the same fault at that width.",
+  "type": "message",
+  "recipient": "search-engineer",
+  "recipient_kind": "name",
+  "content": "The four remaining screens are finished in app/ (…"
+}
+``````
+
+_Tool output: 2817 characters, not included._
+
+_Tool output: 498 characters, not included._
+
+## Claude (2026-12-27 21:01 UTC)
+
+My throwaway database is still running. It uses the port I started it on (42847), so I'll stop that one only.
+
+**Tool call: Bash**
+
+``````json
+{
+  "command": "grep -o \"127.0.0.1:[0-9]*\" /tmp/claude-1000/s/426679211475/scratchpad/app/local.log; kill -INT 418541; sleep 4; ss -ltnp | grep 42847; ps -p 418541,418574 -o pid,cmd; echo checked",
+  "description": "Stop the throwaway database I started"
+}
+``````
+
+_Tool output: 39 characters, not included._
+
+## Claude (2026-12-27 21:01 UTC)
+
+The company details, loading, error and not-found screens are finished, and all your changes are in. All 14 project browser tests pass, and so does the type check. Nothing is committed, and I only used throwaway local databases.
+
+## Your decisions
+- **Start page:** it has the approved headline and supporting text, and still shows the misspelt example.
+- **Company numbers:** I tested copying and finding by really doing them in Chromium:
+
+| Case | Result |
+|---|---|
+| Copy button | Plain number |
+| Company page and close-number comparison: double-click, drag | Plain number |
+| Whole row, dragged from beside it | Name, date, state, plain number and status |
+| Dragging inside a row | **Not possible:** the whole row is a link |
+| Double-click inside a row | **Not possible:** it opens the company |
+| Alt+drag inside a row | Plain number |
+| Find in page | Finds the plain number; tested with the browser's `window.find`, not the Ctrl+F box itself |
+| Screen reader | One value in Chromium's accessibility data; it may be announced as an "image" |
+
+I'd keep the whole row as a link, because the company page is one click away and has the Copy button.
+
+## Contrast
+These are the lowest values measured against the real background. Text needs 4.5:1, icons and borders 3:1.
+
+| Item | Measured |
+|---|---|
+| Search button: normal and focus / hover / pressed | 6.00 / 8.16 / 11.29 |
+| Active, text and icon | 4.76 |
+| Strike Off, text and icon | 5.91 |
+| Under Liquidation, text and icon | 5.79 |
+| Amalgamated, text and icon | 6.91 |
+| Start page supporting text, on the tint and pattern | 4.97 |
+| Dataset label, on the start page | 5.13 |
+| Labels, "Formerly", counts, placeholder | 5.74 |
+| Disabled choices in the phone filter sheet | 4.62 |
+| Footer | 12.31 |
+| Control borders, lowest | 3.43 |
+
+One item failed: the search box border on the start page was 2.85, so I darkened all control borders. Disabled choices in the desktop menus are set to the same grey, but the browser draws that list, so I could not measure it.
+
+## Also checked
+- **Try again:** after a failed search it repeats the same search and keeps the filters. It also works if the database is still down on the first retry.
+- **Focus:** it stays in the search box after a search. If the control you used disappears, it moves to the new heading, including on errors.
+- **Reduced motion:** nothing on the results page animates when it is on.
+- **Fixed along the way:** the Copy button overflowed on 320 and 360px phones, and its confirmation moved the page at 375px.
+
+## Screenshots
+They are in `/home/rajarshi-verma/Desktop/filesure-screenshots/`, with the old file names kept. The finished screens are `company`, `company-copied`, `loading`, `waiting`, `search-failed`, `page-failed` and `not-found`, each at 390, 768 and 1440.
+
+## Still to know
+- It has not been tested with a real screen reader, or in Safari or Firefox.
+- Opening a company address directly shows no loading screen of ours, only the browser's own. That keeps a real 404 for unknown companies. Opening one from the results dims the page while it loads.
+- `docs/wireframes-v2.md` now matches the built pages, and search-engineer has the new wording.
+
+The pages are ready for the independent reviewer and the user's final visual feedback.
+
+## Message from another agent (2026-12-27 21:01 UTC)
+
+<teammate-message teammate_id="search-engineer" color="yellow" summary="Results.tsx marks the wrong digit after &quot;CIN:&quot;">
+One bug in app/Results.tsx for you to fix; I have not touched app/.
+
+EXAMPLE: search for `CIN: U16488TG1997PTC100686`. The page says "You typed CINU16488TG1997PTC100686" and highlights the wrong digit, a 0 three places too early.
+
+CAUSE: lines 71 and 121 clean the typed text with `q.toUpperCase().replace(/[^A-Z0-9]/g, '')`, which keeps "CIN". The search removes such labels first, and `differs.typed` counts positions in that shorter text.
+
+FIX: in both places use the search's own function, `numberText(q) ?? ''`, from `../src/search/rules.ts`. Results.tsx runs on the server, so this adds nothing to the browser. It also fixes line 121, where `CIN 100685` finds the company but highlights nothing.
+
+I have not tried this change. After it, "You typed" should read U16488TG1997PTC100686 with only the last 6 marked.
+</teammate-message>
+
+**Tool call: Bash**
+
+``````json
+{
+  "command": "cd /home/rajarshi-verma/Desktop/filesure; grep -n -B6 -A12 \"export function numberText\\|export const numberText\" src/search/rules.ts; grep -n \"numberText\" -r src app; grep -n \"A-Z0-9\" -r app; sed -n 1,18p app/Results.tsx; git status --short src"
+}
+``````
+
+_Tool output: 2706 characters, not included._
+
+**Tool call: Bash**
+
+``````json
+{
+  "command": "cd /home/rajarshi-verma/Desktop/filesure; sed -n 108,175p src/search/search.ts; grep -n \"LABEL =\" -A3 src/search/rules.ts"
+}
+``````
+
+_Tool output: 4893 characters, not included._
+
+**Tool call: Bash**
+
+``````json
+{
+  "command": "cd /home/rajarshi-verma/Desktop/filesure; S=/tmp/claude-1000/s/426679211475/scratchpad/app; python3 -I - <<'E'\np='app/Results.tsx';t=open(p).read()\ndef r(a,b):\n    global t\n    assert t.count(a)==1,(t.count(a),a);t=t.replace(a,b)\nr(\"import { search } from\",\"import { numberText } from '../src/search/rules.ts'\\nimport { search } from\")\nr(\"number={q.toUpperCase().replace(/[^A-Z0-9]/g, '')}\",\"number={numberText(q) ?? ''}\")\ni=t.index(\"  const typed = q.toUpperCase()\");j=t.index(\"  return (\",i)\nt=t[:i]+\"\"\"  const typed = numberText(q) ?? '' // the search's own reading of it: without a label such as \"CIN:\"\n  const marked = (number: string) => {\n    if (kind === 'facts') return []\n    const part = kind === 'number' ? number : typed\n    return Array.from(part, (_, i) => number.indexOf(part) + i)\n  }\n\"\"\"+t[j:]\nr(\"Company numbers containing “{q}”\",\"Company numbers containing “{typed}”\")\nopen(p,'w').write(t)\nE\ncat > $S/cin.mjs <<'E'\nimport { createRequire } from 'node:module'\nconst { chromium } = createRequire('/home/rajarshi-verma/Desktop/filesure/package.json')('@playwright/test')\nconst b=await chromium.launch(),p=await b.newPage()\nfor(const q of ['CIN: U16488TG1997PTC100686','U16488TG1997PTC100686','u16488 tg 1997 ptc 100658','CIN: U16488TG1997PTC10068','CIN 100685','TG1997','cin: tg1997','CIN: U16488TG1997PTC100685','manthan U16488TG1997PTC100685','U16488TG1997PTC100685','kerala']){\n await p.goto('http://localhost:3107/?q='+encodeURIComponent(q));await p.locator('h1').waitFor()\n console.log(q.padEnd(32),JSON.stringify(await p.evaluate(()=>({h:[...document.querySelectorAll('h1,main h2')].map(e=>e.textContent).slice(0,2),n:[...document.querySelectorAll('main .number')].slice(0,3).map(e=>[...e.querySelectorAll('mark, span span span')].length&&[...e.firstElementChild.children].map(c=>c.tagName==='MARK'?`[${c.textContent}]`:c.textContent).join(''))}))))}\nawait b.close()\nE\nnpx tsc --noEmit\nnpx tsx scripts/db.ts local > $S/local.log 2>&1 &\nfor i in $(seq 60); do grep -q ^DATABASE_URL $S/local.log && break; sleep 1; done\nP=$(grep -oP '127.0.0.1:\\K\\d+' $S/local.log); DB=[database address removed] $S/serve.sh; node $S/cin.mjs; kill $(cat $S/server.pid)\nfor x in $(pgrep -f \"scripts/db.ts local\"); do tr '\\0' '\\n' </proc/$x/environ 2>/dev/null >/dev/null; [ \"$(readlink /proc/$x/fd/1)\" = \"$S/local.log\" ] && kill -INT $x; done; sleep 4; ss -ltn | grep \":$P\\b\"; timeout 200 npm run test:e2e 2>&1 | grep -E \"✘|passed|failed|Error:\"",
+  "description": "Fix number marking, check eleven searches, run tests",
+  "timeout": 500000
+}
+``````
+
+_Tool output: 2091 characters, not included._
+
+**Tool call: SendMessage**
+
+``````json
+{
+  "to": "search-engineer",
+  "summary": "CIN label marking fixed, plus two related faults",
+  "message": "Fixed in app/Results.tsx with your `numberText(q) ?? ''`. \"CIN: U16488TG1997PTC100686\" now shows \"You typed U16488TG1997PTC100686\" with only the last 6 marked, and \"CIN 100685\" marks 100685.\n\nI fixed two related faults in the same lines:\n- A full number among other words (\"manthan U16488TG1997PTC100685\") was found, but nothing was marked. An exact match now always marks the whole number.\n- The heading for part of a number now shows the number the search used: \"Company numbers containing “TG1997”\" for \"cin: tg1997\". It used to repeat the typed text, so expect capitals there in your tests.\n\nI checked 11 searches in the browser, and all 16 of your browser tests pass. None of the 16 failed before this fix, so a test for \"CIN: U16488TG1997PTC100686\" would be worth adding if you don't have one.",
+  "type": "message",
+  "recipient": "search-engineer",
+  "recipient_kind": "name",
+  "content": "Fixed in app/Results.tsx with your `numberText(q)…"
+}
+``````
+
+_Tool output: 503 characters, not included._
+
+## Claude (2026-12-27 21:02 UTC)
+
+One sentence in that message was wrong: I never ran the 16 tests before the fix, only an earlier set of 14. I'll correct it.
+
+**Tool call: SendMessage**
+
+``````json
+{
+  "to": "search-engineer",
+  "summary": "Correction: I did not run the 16 tests before the fix",
+  "message": "Correction to my last message: I said none of the 16 tests failed before the fix, but I never ran those 16 on the old code. I only know that your earlier 14 passed on it, and that all 16 pass now. You may already have a test for the \"CIN:\" case, so please check before adding one.",
+  "type": "message",
+  "recipient": "search-engineer",
+  "recipient_kind": "name",
+  "content": "Correction to my last message: I said none of the…"
+}
+``````
+
+_Tool output: 508 characters, not included._
+
+## Claude (2026-12-27 21:02 UTC)
+
+The wrong highlighting that search-engineer found in company number searches is fixed. I checked 11 searches in the browser, and all 16 project browser tests and the type check pass. Nothing is committed.
+
+- **Numbers typed with a label:** `CIN: U16488TG1997PTC100686` now shows "You typed U16488TG1997PTC100686" with only the last digit marked. Before, it kept "CIN" as part of the number and marked the wrong digit.
+- **Part of a number with a label:** `CIN 100685` found the company but marked nothing. It now marks `100685`.
+- **A full number among other words:** `manthan U16488TG1997PTC100685` had the same problem. An exact match now always marks the whole number.
+- **Heading for part of a number:** it now shows the number that was searched for, such as "Company numbers containing “TG1997”" for `cin: tg1997`.
+
+The fix is in `/home/rajarshi-verma/Desktop/filesure/app/Results.tsx`. The page now uses the search's own function to read a typed number, so the two can no longer disagree. The existing screenshots are still correct, because none of them shows a number typed with a label.
+
+The frontend is still ready for the independent reviewer and the user's final visual feedback.
+
+## Message from another agent (2026-12-27 21:02 UTC)
+
+<teammate-message teammate_id="search-engineer" color="yellow" summary="15 of 16 pass; only the CIN fix is left">
+Your finished screens pass 15 of 16 browser tests. I added 360 and 375 px, and both pass. None of your wording changes needed a test change.
+
+The one failure is the "CIN:" bug from my last message, which now has a test. In app/Results.tsx, lines 71 and 121 still use `q.toUpperCase().replace(/[^A-Z0-9]/g, '')`. Replace both with `numberText(q) ?? ''`, imported from `../src/search/rules.ts`.
+
+Please run `npm run test:e2e` after that change. I expect 16 of 16, but I have not tried the fix myself.
+</teammate-message>
+
+<teammate-message teammate_id="team-lead" summary="Fix the &quot;CIN:&quot; digit highlighting; the rest looks good">
+The finished screens look good, and I am starting the independent review. One thing is left: the "CIN:" bug that search-engineer sent you. After "CIN: U16488TG1997PTC100686" the comparison in app/Results.tsx marks the wrong digit. Please make that two-line fix now, run the browser tests (16 of 16 should pass, only that one fails today), and report. If the text needs cleaning first, use what src/search/rules.ts already exports instead of a second copy of the rule in the page.
+
+One more small thing while you are there: the company number uses role="img" so that it is read as one value, but it may then be announced as an "image". Check whether visually hidden plain text plus aria-hidden on the spaced pieces gives one value without the word "image", WITHOUT breaking copying, manual selection or find in page, which you have already tested. If it breaks any of those, leave it as it is and say so.
+
+No other changes to app/ during the review, please, and no commits.
+</teammate-message>
+
+## Claude (2026-12-27 21:03 UTC)
+
+The CIN fix is already in, and all 16 passed on it, so I'll just confirm that on the current files. For the "image" question I'll try the change on a running copy in the browser, leaving `app/` untouched for the reviewer.
+
+**Tool call: Bash**
+
+``````json
+{
+  "command": "cd /home/rajarshi-verma/Desktop/filesure; S=/tmp/claude-1000/s/426679211475/scratchpad/app; grep -n \"numberText\\|A-Z0-9\" app/Results.tsx; timeout 250 npm run test:e2e 2>&1 | grep -E \"✘|passed|failed|Error:\"\ncat > $S/img.mjs <<'E'\nimport { createRequire } from 'node:module'\nconst { chromium } = createRequire('/home/rajarshi-verma/Desktop/filesure/package.json')('@playwright/test')\nconst N='U16488TG1997PTC100685',b=await chromium.launch(),c=await b.newContext({viewport:{width:1440,height:900},permissions:['clipboard-read','clipboard-write']}),p=await c.newPage(),cdp=await c.newCDPSession(p)\nconst copy=async()=>{await p.evaluate(()=>navigator.clipboard.writeText('(nothing)'));await p.keyboard.press('Control+C');await p.waitForTimeout(100);return (await p.evaluate(()=>navigator.clipboard.readText())).trim()}\nconst ways={now:()=>{},\n hiddenText:()=>document.querySelectorAll('.number').forEach(e=>{const n=e.getAttribute('aria-label');e.removeAttribute('role');e.removeAttribute('aria-label');const s=document.createElement('span');s.className='hidden';s.textContent=n;e.prepend(s)}),\n generated:()=>{const s=document.createElement('style');s.textContent='.number::before{content:attr(data-n);position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}';document.head.append(s);document.querySelectorAll('.number').forEach(e=>{e.dataset.n=e.getAttribute('aria-label');e.removeAttribute('role');e.removeAttribute('aria-label')})}}\nfor(const [name,f] of Object.entries(ways)){\n const open=async u=>{await p.goto('http://localhost:3107'+u,{waitUntil:'networkidle'});await p.evaluate(f)}\n await open('/company/'+N);const n=p.locator('.facts .number');const o={}\n const {nodes}=await cdp.send('Accessibility.getFullAXTree');o.reader=nodes.filter(x=>!x.ignored&&/U16488|100685/.test(x.name?.value??'')&&!/RootWeb|InlineText/.test(x.role.value)).map(x=>x.role.value+': '+x.name.value)\n await n.dblclick();o.dbl=await copy();await p.evaluate(()=>getSelection().empty())\n const r=await n.boundingBox();await p.mouse.move(r.x-3,r.y+r.height/2);await p.mouse.down();await p.mouse.move(r.x+r.width+3,r.y+r.height/2,{steps:6});await p.mouse.up();o.drag=await copy()\n await p.evaluate(()=>getSelection().empty())\n o.finds=await p.evaluate(N=>{const a=[];while(a.length<9&&window.find(N,false,false,false)){const s=getSelection();a.push(s.anchorNode.parentElement.closest('.hidden')?'on hidden text':'on visible number')}return a},N)\n await open('/?q=manthan+logistics+2012');await p.keyboard.press('Control+A');o.all=((await copy()).match(/U\\d{5}[A-Z]{2}\\d{4}P[TL]C\\d{6}/g)??[]).length\n const t=(await cdp.send('Accessibility.getFullAXTree')).nodes;o.row=t.find(x=>x.role?.value==='link'&&/U36240|7 Jan 2012/.test(x.name?.value))?.name.value\n console.log(name,JSON.stringify(o,null,1))}\nawait b.close()\nE\nnpx tsx scripts/db.ts local > $S/local.log 2>&1 &\nfor i in $(seq 60); do grep -q ^DATABASE_URL $S/local.log && break; sleep 1; done\nP=$(grep -oP '127.0.0.1:\\K\\d+' $S/local.log); DATABASE_URL=[database address removed] node node_modules/next/dist/bin/next start -p 3107 > $S/server.log 2>&1 & W=$!\nsleep 4; node $S/img.mjs; kill $W\nfor x in $(pgrep -f \"scripts/db.ts local\"); do [ \"$(readlink /proc/$x/fd/1)\" = \"$S/local.log\" ] && kill -INT $x; done; sleep 4; ss -ltnp | grep -E \":(3107|$(grep -oP '127.0.0.1:\\K\\d+' $S/local.log))\\b\"; git status --short app | head -3",
+  "description": "Run browser tests, then try alternatives to the image role",
+  "timeout": 500000
+}
+``````
+
+_Tool output: 1657 characters, not included._
+
+## Claude (2026-12-27 21:04 UTC)
+
+The "CIN:" fix is in, and all 16 browser tests pass on the current files. I left the `role="img"` company number as it is, because the hidden-text version breaks find in page. Nothing is committed, and `app/` has not changed since the "CIN:" fix.
+
+## "CIN:" highlighting
+`/home/rajarshi-verma/Desktop/filesure/app/Results.tsx` now uses `numberText` from `src/search/rules.ts`, so there is no second copy of the rule. "CIN: U16488TG1997PTC100686" shows "You typed U16488TG1997PTC100686", with only the last 6 marked. The same change fixed two related cases, described in my previous report.
+
+## Company number announced as an "image"
+I tried the alternatives on a running copy of the page in Chromium:
+
+| Version | What screen readers get | Copy and selection | Find in page |
+|---|---|---|---|
+| Now: `role="img"` | One value, as an image | Plain number | Found once |
+| Hidden plain text | One value, as text | Plain number | **Found twice for each number** |
+| Number added by CSS (`::before`) | One value, as text | Plain number | Found once |
+
+- **Hidden plain text:** each number is found twice, and one of the two matches is invisible. That would confuse someone using Ctrl+F.
+- **Number added by CSS:** this passed every check and removes the "image" role. It is a small change to `CompanyNumber` in `app/CompanyRow.tsx` and one CSS rule. I have not made it, because you asked for no other changes during the review.
+
+I recommend making the CSS change after the review, if you agree. These results come from Chromium's accessibility data and the browser's `window.find`, not from a real screen reader or the Ctrl+F box itself.
+
+## Message from another agent (2026-12-28 12:38 UTC)
+
+<teammate-message teammate_id="team-lead" summary="Fix five page problems found by the reviewer">
+The review is done; you can change app/ again. It is 6:10 pm IST and the deadline is 11:59 pm, so keep these small and report as soon as they are done. Reproduce each one first. Reviewer's findings, in this order:
+
+1. MUST: text typed while a search is loading is erased (app/SearchBox.tsx, the `if (q !== shown)` block). Search "girnar", type " steels" while it loads: the box goes back to "girnar". A second search sent quickly can be lost and the first one repeated. Also from the start page, which has its own search box. Reviewer's untested idea: remember the submitted text; when the new q equals it, leave the box alone, otherwise copy q in as now, and forget it after each change so Back and Forward still update the box. Test with an added delay: typing while waiting, a second search while waiting, Back, Forward, suggestion links, and from the start page.
+2. MUST: "No company matches both Kerala and 2012." is untrue for `manthan logistics kerala 2012`, because Girnar Infra is Kerala, 2012 (app/words.ts, hintNotes). Use "None of them matches both Kerala and 2012." The title for `kerala 1988`, with no name, is correct and stays. Update section 4a of docs/wireframes-v2.md. I will tell the user.
+3. "Try again" after a failed search can do nothing on the first click (app/Results.tsx). Seen when the address has a space instead of "+": `/?q=manthan logistics`. Suggested: a button that calls router.refresh() through the existing `run`. Check the Next 16 docs.
+4. `india`, `private limited`, `pvt ltd` say "No company found for “india”" and "Check the spelling", but 211 names contain India. When only such words were typed, say "Add a word from the company's name" instead. The search already returns no `words` in this case; if the answer does not let the page tell the cases apart, ask search-engineer, do not work it out in the page.
+5. `1997-10-23` lists all 23 companies from 1997 without saying the day and month were ignored. Show the existing ignored-numbers note for state and year searches too.
+
+Leave as they are: the role="img" company number (it works, and the CSS version is harder to explain), the filter choices, and "Back to results" returning to the top.
+
+Tell search-engineer how to trigger 1 and 3, because they are adding a browser test for each. Run the browser tests once at the end. No commits.
+</teammate-message>
+
+**Tool call: Bash**
+
+``````json
+{
+  "command": "cd /home/rajarshi-verma/Desktop/filesure; date; git status --short; cat app/SearchBox.tsx app/Navigation.tsx app/words.ts; sed -n 15,65p app/Results.tsx; sed -n 80,120p app/Results.tsx; cat src/search/types.ts | sed -n 18,140p; sed -n 60,112p src/search/search.ts; grep -n \"refresh\" -A8 node_modules/next/dist/docs/app/api-reference/functions/use-router.md | head -40; grep -n \"both Kerala\" -r docs test app; cat app/page.tsx | sed -n 18,60p"
+}
+``````
+
+_Tool output: 26978 characters, not included._
+
+**Tool call: Bash**
+
+``````json
+{
+  "command": "cd /home/rajarshi-verma/Desktop/filesure; S=/tmp/claude-1000/s/426679211475/scratchpad/app; mkdir -p $S; ls $S | head -20\nsetsid npx tsx scripts/db.ts local > $S/local.log 2>&1 &\nfor i in $(seq 60); do grep -q ^DATABASE_URL $S/local.log && break; sleep 1; done\nP=$(grep -oP '127.0.0.1:\\K\\d+' $S/local.log); echo $P > $S/dbport; export DB=[database address removed] for q in india \"private limited\" \"pvt ltd\" asdfgh \"india 2012\" \"1997-10-23\" \"manthan logistics kerala 2012\" \"limited kerala\"; do echo \"$q => $(curl -sG localhost:3107/api/search --data-urlencode \"q=$q\" | python3 -c 'import json,sys;d=json.load(sys.stdin);print({k:(v if k!=\"results\" else len(v)) for k,v in d.items() if k not in(\"counts\",\"groups\",\"nextWords\")})')\"; done\ngrep -n \"findWords\\|words: \\[\\]\\|lookups\" src/search/search.ts | head",
+  "description": "Start local data and app, reproduce the search cases",
+  "timeout": 200000
+}
+``````
+
+_Tool output: 2115 characters, not included._
+
+## Claude (2026-12-28 12:39 UTC)
+
+Items 2, 4 and 5 are reproduced. For item 4 the answer for `india` and `asdfgh` is identical, so I need search-engineer to tell them apart. I'll ask now, because the page depends on it.
+
+**Tool call: SendMessage**
+
+``````json
+{
+  "to": "search-engineer",
+  "summary": "Please add a kind for \"india\" / \"pvt ltd\" searches",
+  "message": "I need one small addition to the search answer, for a problem the reviewer found.\n\nWHAT: a new `Kind`, `'name-ending'`, for a search where only words such as India, Private, Limited, Pvt or Ltd were typed, and nothing was found.\nWHY: `india`, `private limited`, `pvt ltd` and `asdfgh` all return exactly the same answer now (kind \"none\", empty tryInstead), so the page cannot tell them apart. The page would say \"Add a word from the company's name\" instead of \"No company found\".\nWHERE: src/search/types.ts, search.ts and docs/api-contract.md. In find(), I think this is the case where there are no `found.words`, no number and no typed facts.\nKEEP: `india 2012` and `limited kerala` already answer with kind \"facts\", which is right.\n\nPlease tell me as soon as types.ts has it. If you prefer another name, use it and tell me. I will add the page's line then.\n\nI am changing app/SearchBox.tsx, Navigation.tsx, Results.tsx and words.ts now. I'll send you the steps for the two browser tests when those are ready.",
+  "type": "message",
+  "recipient": "search-engineer",
+  "recipient_kind": "name",
+  "content": "I need one small addition to the search answer, f…"
+}
+``````
+
+**Tool call: Bash**
+
+``````json
+{
+  "command": "cd /home/rajarshi-verma/Desktop/filesure; S=/tmp/claude-1000/s/426679211475/scratchpad/app; cat > $S/type.mjs <<'E'\nimport { createRequire } from 'node:module'\nimport net from 'node:net'\nimport { spawn } from 'node:child_process'\nconst { chromium } = createRequire('/home/rajarshi-verma/Desktop/filesure/package.json')('@playwright/test')\nconst DBP=+process.env.DBPORT,S='http://localhost:3108';let delay=0;const socks=new Set()\nconst proxy=net.createServer(c=>{const s=net.connect(DBP,'127.0.0.1');socks.add(c);c.on('data',d=>setTimeout(()=>s.write(d),delay));s.pipe(c);c.on('error',()=>{});s.on('error',()=>{});c.on('close',()=>s.destroy())}).listen(3199)\nconst srv=spawn('node',['node_modules/next/dist/bin/next','start','-p','3108'],{cwd:'/home/rajarshi-verma/Desktop/filesure',env:{...process.env,DATABASE_URL:'[database address removed]'},stdio:'ignore'})\nawait new Promise(r=>setTimeout(r,2500))\nconst b=await chromium.launch();let n=0\nconst T=async(name,f,opt={})=>{const c=await b.newContext({viewport:{width:1280,height:800},...opt});const p=await c.newPage();p.setDefaultTimeout(8000);delay=0\n const box=p.locator('#q'),h=t=>p.locator('h1',{hasText:t}).waitFor(),is=async(what,v)=>{await p.waitForTimeout(150);const g=await box.inputValue();console.log(g===v?'ok  ':'FAIL',name,'|',what,g===v?'':`got \"${g}\" want \"${v}\"`)}\n try{await f({p,box,h,is})}catch(e){console.log('FAIL',name,e.message.split('\\n')[0])}await c.close()}\nconst open=async(p,u)=>{await p.goto(S+u);await p.waitForLoadState('networkidle')}\nconst D=500\nawait T('typing while waiting',async({p,box,h,is})=>{await open(p,'/?q=manthan');delay=D;await box.fill('girnar');await p.keyboard.press('Enter');await p.waitForTimeout(80);await p.keyboard.type(' steels',{delay:15});await h('girnar');await is('text kept','girnar steels');await p.keyboard.type(' x');await is('caret at the end','girnar steels x')\n delay=0;await p.goBack();await h('manthan');await is('Back','manthan');await p.goForward();await h('girnar');await is('Forward','girnar')})\nfor(const gap of [60,250,450,700])await T('second search after '+gap+'ms',async({p,box,h,is})=>{await open(p,'/?q=kaveriya');delay=D;await box.fill('girnar');await p.keyboard.press('Enter');await p.waitForTimeout(gap);await box.pressSequentially(' steels',{delay:15});await p.keyboard.press('Enter');await h('girnar steels');await is('second search wins','girnar steels');await p.waitForTimeout(1500);await is('and stays','girnar steels');console.log('     url',p.url().slice(21))})\nawait T('from the start page',async({p,box,h,is})=>{await open(p,'/');delay=D;await box.fill('girnar');await p.keyboard.press('Enter');await p.keyboard.type(' steels pri',{delay:60});await h('girnar');await is('text kept','girnar steels pri');await p.keyboard.press('Enter');await h('girnar steels pri');await is('searches what was typed','girnar steels pri');delay=0;await p.goBack();await h('girnar');await is('Back','girnar');await p.goBack();await h('Find the right');await is('Back to the start page','');await p.goForward();await h('girnar');await is('Forward','girnar')})\nawait T('start page, slow network',async({p,box,h,is})=>{await open(p,'/');await p.route(/_rsc|q=/,async r=>{await new Promise(f=>setTimeout(f,900));await r.continue()});await box.fill('girnar');await p.keyboard.press('Enter');await p.keyboard.type(' steels',{delay:140});await p.keyboard.type(' ltd',{delay:140});await h('girnar');await is('text kept','girnar steels ltd')})\nawait T('suggestion link',async({p,box,h,is})=>{await open(p,'/?q=kaveriya');await box.fill('something else');await p.locator('.words a').first().click();await h('kaveriya chemicals');await is('box shows the suggestion','kaveriya chemicals');await p.goBack();await h('kaveriya');await is('Back','kaveriya')})\nawait T('typed while waiting, then suggestion',async({p,box,h,is})=>{await open(p,'/?q=manthan');delay=D;await box.fill('kaveriya');await p.keyboard.press('Enter');await p.keyboard.type(' z');await h('kaveriya');await is('text kept','kaveriya z');delay=0;await p.locator('.words a').first().click();await h('kaveriya chemicals');await is('suggestion','kaveriya chemicals')})\nawait T('Back while waiting',async({p,box,h,is})=>{await open(p,'/?q=manthan');await box.fill('kaveriya');await p.keyboard.press('Enter');await h('kaveriya');delay=D;await box.fill('girnar');await p.keyboard.press('Enter');await p.waitForTimeout(100);await p.goBack();await h('manthan');await p.waitForTimeout(1300);await is('Back wins','manthan')})\nawait T('filter keeps unsent text',async({p,box,h,is})=>{await open(p,'/?q=kaveriya');await p.getByLabel('Status').selectOption('Active');await h('12 of 28');await is('box','kaveriya');await p.locator('.row').first().click();await p.locator('.facts').waitFor();await is('company page','kaveriya')})\nawait T('phone from start',async({p,box,h,is})=>{await open(p,'/');await box.fill('girnar');await p.keyboard.press('Enter');await h('girnar');await is('box','girnar');await p.waitForTimeout(100);const a=await p.evaluate(()=>document.activeElement.tagName);console.log(a!=='INPUT'?'ok  ':'FAIL','phone: keyboard does not reopen',a)},{viewport:{width:390,height:844},hasTouch:true,isMobile:true})\n// failed searches, with an address written with a space\nfor(const u of ['/?q=manthan logistics','/?q=manthan+logistics','/?q=kaveriya&status=Active'])await T('Try again '+u,async({p,box,h,is})=>{proxy.close();socks.forEach(s=>s.destroy());await p.waitForTimeout(200);await open(p,u);await h('did not work');await new Promise(r=>proxy.listen(3199,r));await p.getByText('Try again').click();await p.locator('.row').first().waitFor({timeout:4000});console.log('ok   Try again works on the first click',u,await p.locator('h1').innerText());await is('box',u.includes('kav')?'kaveriya':'manthan logistics')\n })\nawait b.close();srv.kill();proxy.close();socks.forEach(s=>s.destroy())\nE\nDBPORT=$(cat $S/dbport) timeout 170 node $S/type.mjs",
+  "description": "Reproduce the lost typing and the failed retry",
+  "timeout": 180000
+}
+``````
+
+_Tool output: 517 characters, not included._
+
+_Tool output: 1795 characters, not included._
+
+## Claude (2026-12-28 12:42 UTC)
+
+The lost typing is reproduced. The retry check just had a sloppy selector, so I'll correct it and reproduce that one before changing anything.
+
+**Tool call: Bash**
+
+``````json
+{
+  "command": "cd /home/rajarshi-verma/Desktop/filesure; S=/tmp/claude-1000/s/426679211475/scratchpad/app; sed -i \"s/p.getByText('Try again').click()/p.locator('.message .button, .message button').click()/\" $S/type.mjs\nDBPORT=$(cat $S/dbport) timeout 170 node $S/type.mjs | grep \"Try again\"\npython3 -I - <<'E'\ndef ed(f,L):\n    t=open(f).read()\n    for a,b in L:\n        assert t.count(a)==1,(f,t.count(a),a);t=t.replace(a,b)\n    open(f,'w').write(t)\ned('app/Navigation.tsx',[\n(\"import { createContext, type ReactNode, useContext, useEffect, useRef, useState, useTransition } from 'react'\",\"import { createContext, type ReactNode, type RefObject, useContext, useEffect, useRef, useState, useTransition } from 'react'\"),\n(\"const Context = createContext({\\n  waiting: '' as Waiting, run: (_action: () => void, _word: Waiting) => {}, go: (_href: string) => {}, arrived\",\n\"\"\"/** The search just sent from the search box, and what the box says now: people keep typing while they wait. */\ninterface Sent { q: string; text: string }\n\nconst Context = createContext({\n  waiting: '' as Waiting, sent: { current: null } as RefObject<Sent | null>,\n  run: (_action: () => void, _word: Waiting) => {}, go: (_href: string, _typed?: string) => {}, arrived\"\"\"),\n(\"  const waiting = pending ? word : ''\\n\",\"  const sent = useRef<Sent>(null) // kept here because the start page and the results have separate search boxes\\n  const waiting = pending ? word : ''\\n\"),\n(\"  const go = (href: string) => run(\",\"  const go = (href: string, typed?: string) => {\\n    sent.current = typed ? { q: typed, text: typed } : null\\n    run(\"),\n(\"'Opening…' : 'Searching…')\\n\",\"'Opening…' : 'Searching…')\\n  }\\n\"),\n(\"value={{ waiting, run,\",\"value={{ waiting, sent, run,\"),\n(\"/** Dims its content\",\"\"\"/** After a failed search: asks the server for the same page again. */\nexport function TryAgain() {\n  const router = useRouter()\n  const { run } = useNavigation()\n  return <button type=\"button\" onClick={() => run(router.refresh, 'Searching…')}>Try again</button>\n}\n\n/** Dims its content\"\"\"),\n])\ned('app/Results.tsx',[('<AppLink className=\"button\" href={searchLink(q, filters)}>Try again</AppLink>','<TryAgain />'),\n(\"import { AppLink, PageHeading }\",\"import { AppLink, PageHeading, TryAgain }\"),\n(\"    kind === 'facts' && results.length > 1\",\"    ...(hints && kind === 'facts' ? ignoredNote(hints) : []),\\n    kind === 'facts' && results.length > 1\"),\n(\"hintNotes, nameMatches\",\"hintNotes, ignoredNote, nameMatches\")])\ned('app/words.ts',[(\"`No company matches both ${state} and ${year}.`\",\"`None of them matches both ${state} and ${year}.`\"),\n(\"  if (ignored.length) notes.push(`We did not use ${either(ignored.map((n) => `“${n}”`))} in this search.`)\\n  return notes\\n}\\n\",\n\"\"\"  return [...notes, ...ignoredNote({ ignored })]\n}\n\n/** Other numbers, such as the day and month of a typed date. */\nexport const ignoredNote = ({ ignored }: Pick<Hints, 'ignored'>) =>\n  ignored.length ? [`We did not use ${either(ignored.map((n) => `“${n}”`))} in this search.`] : []\n\"\"\")])\ns=open('app/SearchBox.tsx').read()\ni=s.index(\"  // When the address changes\");j=s.index(\"  function submit\")\ns=s[:i]+\"\"\"  // A new address shows its own search. But when it is the search sent from here, keep what was typed while waiting for it.\n  useLayoutEffect(() => {\n    if (sent.current?.q !== q) sent.current = null\n    setText(sent.current?.text ?? q)\n    setError('')\n    // From the start page this is a new box: carry on typing in it. Not on phones, where it would open the keyboard.\n    if (sent.current && document.activeElement === document.body && !isTouch()) input.current?.focus()\n  }, [q])\n\n  function type(value: string) {\n    setText(value)\n    setError('')\n    if (sent.current) sent.current.text = value\n  }\n\n\"\"\"+s[j:]\nfor a,b in [(\"useRef, useState }\",\"useLayoutEffect, useRef, useState }\"),(\"const { waiting, go }\",\"const { waiting, sent, go }\"),\n (\"if (matchMedia('(pointer: coarse)').matches) input\",\"if (isTouch()) input\"),(\"go(searchLink(text.trim()))\",\"go(searchLink(text.trim()), text.trim())\"),\n (\"onChange={(e) => { setText(e.target.value); setError('') }}\",\"onChange={(e) => type(e.target.value)}\"),(\"onClick={() => { setText(''); input\",\"onClick={() => { type(''); input\"),\n (\"export function SearchBox\",\"const isTouch = () => matchMedia('(pointer: coarse)').matches\\n\\nexport function SearchBox\")]:\n    assert s.count(a)==1,a;s=s.replace(a,b)\nopen('app/SearchBox.tsx','w').write(s)\ned('docs/wireframes-v2.md',[('- Message: \"No company matches both Kerala and 1997.\"','- Message: \"None of them matches both Kerala and 1997.\" It speaks only of these results, because another company can match both.')])\nE\nnpx tsc --noEmit; DB=[database address removed] $S/dbport)/companies $S/serve.sh; DBPORT=$(cat $S/dbport) timeout 170 node $S/type.mjs",
+  "description": "Reproduce the retry fault, fix items 1, 2, 3, 5, retest",
+  "timeout": 500000
+}
+``````
+
+_Tool output: 2069 characters, not included._
+
+**Tool call: Bash**
+
+``````json
+{
+  "command": "cd /home/rajarshi-verma/Desktop/filesure; S=/tmp/claude-1000/s/426679211475/scratchpad/app; curl -sG localhost:3107/ --data-urlencode \"q=girnar steels pri\" | grep -o \"<h1[^>]*>[^<]*\" ; sed -i \"s/ steels pri/ steels/g;s/girnar steels pri/girnar steels/g\" $S/type.mjs; DBPORT=$(cat $S/dbport) timeout 170 node $S/type.mjs | grep -E \"FAIL|start page\"\nfor q in \"1997-10-23\" \"manthan logistics kerala 2012\" \"kerala 1988\" \"india\"; do echo \"== $q\"; curl -sG localhost:3107/ --data-urlencode \"q=$q\" | grep -oE '<h1[^>]*>[^/]*|<div class=\"notes\">.*</p></div>' | sed 's/<[^>]*>/ | /g' | cut -c1-300; done\ngit status --short src docs; grep -n \"name-ending\\|name-\" src/search/types.ts; date",
+  "description": "Recheck the start page case and new sentences",
+  "timeout": 250000
+}
+``````
+
+_Tool output: 999 characters, not included._
+
+## Claude (2026-12-28 12:44 UTC)
+
+Items 1, 2, 3 and 5 are done. search-engineer is already editing `search.ts`, so I'll send them the test steps and wait briefly for the new kind.
+
+**Tool call: SendMessage**
+
+``````json
+{
+  "to": "search-engineer",
+  "summary": "Steps for the two new browser tests",
+  "message": "The fixes for lost typing and for \"Try again\" are in app/. I reproduced both faults on the old code, and both pass now.\n\nTEST 1, typing while a search loads (use your table lock to make the search slow):\n1. Open /?q=manthan. Fill \"girnar\" and press Enter.\n2. While it waits, type \" steels\".\n3. Release the lock and wait for the girnar results.\nExpected: the box says \"girnar steels\". It used to say \"girnar\".\n4. Press Enter: the address becomes q=girnar+steels.\n5. Go back: the box says \"girnar\". Go back again: \"manthan\".\nThe start page (/) is worth its own case, because its search box is replaced by the one in the header: the text and the focus must both survive. Use the keyboard for this, and a desktop size; on touch screens the focus goes to the heading instead.\n\nTEST 2, \"Try again\":\n1. With the database unreachable, open `/?q=manthan logistics` with a SPACE in the address. With \"+\" the old code worked, so the test must use the space.\n2. Make the database reachable, and click \"Try again\" ONCE.\nExpected: 7 companies. The old code stayed on the error.\nTo do this I put a small TCP proxy in front of the database, and closed and reopened it. Your APP_WITHOUT_DATABASE server cannot recover, so it is not enough here.\n\nWORDING AND ROLES THAT CHANGED:\n- \"Try again\" after a failed search is now a BUTTON, not a link. Your test \"without a database both pages say what happened\" looks for a link, so it needs this change.\n- \"No company matches both Kerala and 1997.\" above results is now \"None of them matches both Kerala and 1997.\" The title for `kerala 1988` is unchanged.\n- `1997-10-23` now also shows \"We did not use “10” or “23” in this search.\"\n\nI am still waiting for the new kind for `india` and `pvt ltd`. I can see you are editing search.ts.",
+  "type": "message",
+  "recipient": "search-engineer",
+  "recipient_kind": "name",
+  "content": "The fixes for lost typing and for \"Try again\" are…"
+}
+``````
+
+**Tool call: Bash**
+
+``````json
+{
+  "command": "cd /home/rajarshi-verma/Desktop/filesure; for i in $(seq 110); do git diff --quiet src/search/types.ts || break; sleep 5; done; date; git diff src/search/types.ts src/search/search.ts",
+  "description": "Wait for the new kind in the search answer",
+  "timeout": 600000
+}
+``````
+
+_Tool output: 496 characters, not included._
+
+_Tool output: 1976 characters, not included._
+
+**Tool call: Bash**
+
+``````json
+{
+  "command": "cd /home/rajarshi-verma/Desktop/filesure; S=/tmp/claude-1000/s/426679211475/scratchpad/app; sed -i \"s/getByRole('link',{name:'Try again'})/getByRole('button',{name:'Try again'})/g\" $S/act.mjs\ngrep -c \"name-ending\" src/search/types.ts; npx tsc --noEmit && echo types ok\nDB=[database address removed] $S/dbport)/companies $S/serve.sh; DBPORT=$(cat $S/dbport) timeout 170 node $S/act.mjs | grep -vE \"200 \" > $S/act.out; grep -c \"^ok\" $S/act.out; grep -v \"^ok\" $S/act.out; DBPORT=$(cat $S/dbport) timeout 170 node $S/type.mjs | grep -cE \"FAIL\"\nkill $(cat $S/server.pid); for x in $(pgrep -f \"scripts/db.ts local\"); do [ \"$(readlink /proc/$x/fd/1)\" = \"$S/local.log\" ] && kill -INT $x; done; sleep 4; ss -ltn | grep -E \":(3107|3108|3199|$(cat $S/dbport))\\b\"; wc -l app/SearchBox.tsx app/Navigation.tsx; date",
+  "description": "Recheck page behaviour, then stop my servers",
+  "timeout": 500000
+}
+``````
+
+_Tool output: 152 characters, not included._
+
+## Claude (2026-12-28 12:55 UTC)
+
+Four of the five fixes are done. Item 4 is waiting for one small addition from search-engineer. Nothing is committed, and I only used a throwaway local database.
+
+| # | Problem | Status |
+|---|---|---|
+| 1 | Text typed while a search loads is erased | Fixed |
+| 2 | "No company matches both Kerala and 2012." is untrue | Fixed: "None of them matches both Kerala and 2012." |
+| 3 | "Try again" does nothing on the first click | Fixed |
+| 4 | `india`, `pvt ltd` say "Check the spelling" | **Waiting for search-engineer** |
+| 5 | `1997-10-23` ignores the day and month silently | Fixed: "We did not use “10” or “23” in this search." |
+
+I reproduced all five first, except that I could not make a quick second search get lost. The typed text really was erased, though, so pressing Enter after that would have repeated the first search.
+
+1. **Lost typing:** the app now remembers the search it sent and what was typed since, and keeps that text when the results arrive. From the start page, the cursor also stays in the box on a computer. Typing while waiting, a second search at four different delays, Back, Forward, suggestions and the start page all pass with a slowed database.
+2. **Kerala and 2012:** section 4a of `docs/wireframes-v2.md` is updated. The `kerala 1988` title is unchanged.
+3. **Try again:** it failed only when the address had a space instead of "+". It is now a button that calls `router.refresh()`, as you suggested, and it recovers on the first click with either form.
+
+My wider check of the pages (46 points) and the type check also pass.
+
+## What is left
+- **Item 4:** the search gives exactly the same answer for `india` and `asdfgh`, so the page cannot tell them apart. I asked search-engineer for a new kind, `name-ending`, but `types.ts` does not have it yet. Please make sure they have seen my message. My part is then one line in `app/Results.tsx`.
+- **Browser tests:** I have not run `npm run test:e2e`, because you asked for one run at the end. The current test for a failed search looks for a "Try again" link, so it will fail until search-engineer changes that to a button. I sent them this, plus the steps for the tests of items 1 and 3.
+
+## Message from another agent (2026-12-28 12:55 UTC)
+
+<teammate-message teammate_id="search-engineer" color="yellow" summary="Two failing page tests; ending-only check">
+1. Two new browser tests fail until your fixes are in, as planned. Names in test/e2e/app.spec.ts:
+- "text typed while a slow search is loading is kept": while "kaveriya" loads, the user types "harbourly". When the results arrive, the box is set back to "kaveriya".
+- "“Try again” works on the first click": with /?q=manthan%20logistics, the click brings no results even though the database works again.
+Run only these two: `npx next build && npx playwright test -c test/e2e -g "typed while|Try again"`.
+
+2. How the page can tell that only ending words were typed (`india`, `pvt ltd`): no new field is needed. In Results.tsx, for kind "none":
+`!baseWords(q).length && endings(q).size > 0`
+Both come from `../src/search/rules.ts`. It is true for "india", "pvt ltd", "(P) Ltd." and "limited india", and false for "x", Hindi text and "manthan pvt ltd". A misspelt ending such as "pvte ltd" is not caught and keeps the general message.
+</teammate-message>
+
+<teammate-message teammate_id="search-engineer" color="yellow" summary="No new kind needed; use this line now">
+Our messages crossed. I am not adding a new kind, so there is nothing to wait for. The page can already tell, and the approved contract stays as it is.
+
+In Results.tsx, in NothingFound, before the general "No company found" message:
+
+  if (kind === 'none' && !baseWords(q).length && endings(q).size) return <Message title="..." />
+
+Import both from '../src/search/rules.ts'. Results.tsx runs on the server, so nothing extra goes to the browser.
+
+I ran the condition on these:
+- true: india, pvt ltd, Private Limited, (P) Ltd., limited india
+- false: x, Hindi text, manthan pvt ltd
+"asdfgh" is false too, because it counts as a name word. "india 2012" and "limited kerala" keep their kind "facts", so this line never sees them.
+
+One limit: a misspelt ending such as "pvte ltd" still gets the general message.
+
+The two browser tests are already written: "text typed while a slow search is loading is kept" and "“Try again” works on the first click". You don't need to send steps unless your fix behaves differently from those names. Tell me when your files are ready and I will run the full set.
+</teammate-message>
+
+<teammate-message teammate_id="search-engineer" color="yellow" summary="19 of 19 pass; only the india line is left">
+All 19 browser tests pass on your files as of 18:13. I changed "Try again" to a button in the tests. The typing test now covers your main steps, including the start page: text kept, focus kept, Enter searches the new text, and Back returns to "manthan".
+
+One thing is left: the message for `india` and `pvt ltd` is not in Results.tsx yet. Please don't wait for a new kind; none is coming. In NothingFound, use:
+
+  if (kind === 'none' && !baseWords(q).length && endings(q).size) return <Message title="..." />
+
+Import both from '../src/search/rules.ts'. Tell me the final title and I will add a check for it.
+</teammate-message>
+
+**Tool call: Bash**
+
+``````json
+{
+  "command": "cd /home/rajarshi-verma/Desktop/filesure; S=/tmp/claude-1000/s/426679211475/scratchpad/app; python3 -I - <<'E'\ndef ed(f,L):\n    t=open(f).read()\n    for a,b in L:\n        assert t.count(a)==1,(f,t.count(a),a);t=t.replace(a,b)\n    open(f,'w').write(t)\ned('app/Results.tsx',[(\"import { numberText }\",\"import { baseWords, endings, numberText }\"),\n(\"  if (kind === 'number-short')\",\"\"\"  // Only words such as India or Pvt Ltd, which hundreds of names share.\n  if (kind === 'none' && !baseWords(q).length && endings(q).size) return <Message title=\"Add a word from the company's name\" />\n  if (kind === 'number-short')\"\"\")])\ned('docs/wireframes-v2.md',[(\"### 7a. Loading\",\"\"\"### 6d. Only words such as India or Private Limited\n\n- Search text: `india`, `private limited` or `pvt ltd`\n- Title: \"Add a word from the company's name\"\n\n### 7a. Loading\"\"\")])\nE\nnpx tsc --noEmit && echo types ok; timeout 280 npm run test:e2e 2>&1 | grep -E \"✘|passed|failed|Error:\"\nsetsid npx tsx scripts/db.ts local > $S/local.log 2>&1 &\nfor i in $(seq 60); do grep -q ^DATABASE_URL $S/local.log && break; sleep 1; done\nP=$(grep -oP '127.0.0.1:\\K\\d+' $S/local.log); DATABASE_URL=[database address removed] node node_modules/next/dist/bin/next start -p 3107 > $S/server.log 2>&1 & W=$!\nP=; sleep 8; for q in india \"private limited\" \"pvt ltd\" \"(P) Ltd.\" asdfgh x \"manthan pvt ltd\" \"india 2012\" \"limited kerala\" \"pvte ltd\" \"kaveriya agro\"; do printf \"%-18s\" \"$q\"; curl -sG localhost:3107/ --data-urlencode \"q=$q\" | grep -oE '<h1[^>]*>.*</h1>' | sed 's/<[^>]*>//g' | cut -c1-90; done\nkill $W; for x in $(pgrep -f \"scripts/db.ts local\"); do [ \"$(readlink /proc/$x/fd/1)\" = \"$S/local.log\" ] && kill -INT $x; done; sleep 4; ss -ltn | grep -E \":(3107|$(grep -oP '127.0.0.1:\\K\\d+' $S/local.log))\\b\"; date",
+  "description": "Add the message, run browser tests, check eleven searches",
+  "timeout": 500000
+}
+``````
+
+_Tool output: 1185 characters, not included._
+
+**Tool call: Bash**
+
+``````json
+{
+  "command": "cd /home/rajarshi-verma/Desktop/filesure; uptime; ps aux --sort=-%cpu | head -8 | cut -c1-150; find .next/e2e -name \"error-context.md\" | head; find .next/e2e -name \"error-context.md\" -exec sed -n 1,75p {} \\; ; sed -n 66,92p test/e2e/app.spec.ts"
+}
+``````
+
+**Tool call: Bash**
+
+``````json
+{
+  "command": "cd /home/rajarshi-verma/Desktop/filesure; timeout 400 npx playwright test -c test/e2e -g \"keyboard only\" --repeat-each 8 2>&1 | grep -E \"✓|✘|passed|failed|Error:\"; uptime",
+  "description": "Repeat the failed keyboard test eight times",
+  "timeout": 420000
+}
+``````
+
+_Tool output: 5121 characters, not included._
+
+_Tool output: 1011 characters, not included._
+
+**Tool call: Bash**
+
+``````json
+{
+  "command": "cd /home/rajarshi-verma/Desktop/filesure; timeout 500 npm run test:e2e 2>&1 | grep -E \"✘|passed|failed|Error:\"; uptime; date; git status --short | grep -v \"^??\"",
+  "description": "Run the full browser test set again",
+  "timeout": 520000
+}
+``````
+
+**Tool call: SendMessage**
+
+``````json
+{
+  "to": "search-engineer",
+  "summary": "The india line is in; here is the title",
+  "message": "Your line is in app/Results.tsx. The title is exactly: Add a word from the company's name (straight apostrophe, no other text under it).\n\nChecked in the browser: `india`, `private limited`, `pvt ltd` and `(P) Ltd.` show it. `asdfgh`, `x`, `manthan pvt ltd`, `india 2012` and `limited kerala` answer as before.\n\nMy files are ready; I have no more changes planned. On my first full run, \"keyboard only: search, open a company, go back\" ran out of its 30 seconds while this computer was overloaded (load average 22). It then passed 8 out of 8 when run on its own. If you see that failure, check the load before looking for a fault.",
+  "type": "message",
+  "recipient": "search-engineer",
+  "recipient_kind": "name",
+  "content": "Your line is in app/Results.tsx. The title is exa…"
+}
+``````
+
+_Tool output: 391 characters, not included._
+
+_Tool output: 494 characters, not included._
+
+## Claude (2026-12-28 12:59 UTC)
+
+All five of the reviewer's page problems are now fixed. All 19 browser tests and the type check pass on the current files. I have no more changes planned in `app/`, and nothing is committed.
+
+**Item 4, the last one:** `india`, `private limited`, `pvt ltd` and `(P) Ltd.` now say "Add a word from the company's name". I checked in the browser that `asdfgh`, `x`, `manthan pvt ltd`, `india 2012` and `limited kerala` still get their own answers.
+
+- **How it is decided:** search-engineer chose not to add a new kind of answer. They gave me a one-line condition instead, using two functions that `src/search/rules.ts` already exports. You asked me not to work this out in the page, so please note that the check is in `app/Results.tsx`, but the word rules are not copied there.
+- **Known limit:** a misspelt ending such as `pvte ltd` still says "No company found".
+- **Document:** I added this case to `docs/wireframes-v2.md` as section 6d.
+
+**One test failure along the way:** in my first full run, the keyboard test ran out of its 30 seconds. The computer was overloaded at the time, and the page was still loading when the test stopped. The test then passed 8 out of 8 on its own, and the next full run passed 19 out of 19. I think the overload caused it, not the page. The same failure could come back if the tests run while the computer is busy.
+
+Items 1, 2, 3 and 5 are as I described in my last report. The frontend is ready for the user's final visual feedback and the commit.

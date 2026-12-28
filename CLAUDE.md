@@ -30,13 +30,14 @@ FileSure take-home: a search page over 600 made-up Indian companies that finds t
 
 ## Status
 
-Problem and assumptions agreed; decisions are logged in `task.md`. The design must hold for millions of companies. Decided: PostgreSQL on Neon (Singapore) with `fuzzystrmatch` (`pg_trgm` later, at scale), with candidate finding kept separate from ranking so a search engine can replace it later. Stack: Next.js + TypeScript on Vercel, plain SQL with `pg`. Team, phases and database operations are approved (see `task.md`). Phase 0 (setup) is done. The database, import and search are built, tested and loaded into Neon development; the API contract is approved (`docs/api-contract.md`). The user approved the layout of the wireframes (temporary HTML outside this repository, for reference only). Now: the designer builds the final design and frontend directly in code, without Figma. The user reviews browser screenshots of the first search and results screens before the rest is finished. Production database changes and every commit need the user's approval.
+Problem and assumptions agreed; decisions are logged in `task.md`. The design must hold for millions of companies. Decided: PostgreSQL on Neon (Singapore) with `fuzzystrmatch` (`pg_trgm` later, at scale), with candidate finding kept separate from ranking so a search engine can replace it later. Stack: Next.js + TypeScript on Vercel, plain SQL with `pg`. Team, phases and database operations are approved (see `task.md`). Phase 0 (setup) is done. The database, import and search are built, tested and loaded into Neon development; the API contract is approved (`docs/api-contract.md`). The frontend is built and independently reviewed. Next: the production database (`docs/production-setup.md`; the user authorised the lead to do it), then measure the live search, final chat exports, video, submission. Production database changes and every commit need the user's approval.
 
 ## Commands
 
 - `npm run dev`, `npm run build`: the Next.js app. It needs `DATABASE_URL` in `.env.local` (see `.env.example`).
 - `npm run local`: a throwaway PostgreSQL with the data, until Ctrl+C.
 - `npm test`: all tests, on their own throwaway database. One file: `node --import tsx --test test/search.test.ts`.
+- `npm run test:e2e`: builds the app and runs the browser tests in `test/e2e/` (once per computer first: `npx playwright install --only-shell chromium`).
 - `npm run benchmark`: compares the search with the experimental model in `analysis/benchmark/` (about 20 seconds).
 - `npm run typecheck`. `npm run migrate`, `npm run import` and `npm run check` use the development database unless told otherwise.
 

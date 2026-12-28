@@ -179,7 +179,8 @@ test('the company page has namesakes and who uses its old names today', async ()
   assert.deepEqual([page.company.name, page.sameName.length], ['Vasundhra Healthcare Private Limited', page.company.sameName - 1])
   assert.deepEqual(page.oldNames.map((o) => [o.name, o.usedTodayBy.length > 0]), [['Harbourly Electricals Pvt Ltd', true]])
   assert.ok(page.oldNames[0]!.usedTodayBy.every((c) => c.name === 'Harbourly Electricals Private Limited'))
-  for (const bad of ['U16488TG1997PTC999999', 'nonsense', '', '\u0000', 'u80635kl2019ptc169733']) assert.equal(await companyPage(db, bad), null)
+  for (const bad of ['U16488TG1997PTC999999', 'nonsense', '', '\u0000']) assert.equal(await companyPage(db, bad), null)
+  assert.equal((await companyPage(db, 'u80635kl2019ptc169733'))?.company.companyNumber, 'U80635KL2019PTC169733') // an address typed in lower case
 })
 
 test('a group number always points at a real group, or is null when there are no groups', async () => {
@@ -221,8 +222,31 @@ test('a filter menu keeps choices with no matches, above all the selected one, s
 })
 
 test('odd input never breaks it', async () => {
-  const odd = [`'; drop table company; --`, '%', '_____', '\\', '100%', '\u0000abc', '🙂 manthan', 'ｍａｎｔｈａｎ logistics', 'mánthan logistics', '12345678901234567890', 'x'.repeat(200), `${'ab'.repeat(80)} infra`, 'U'.repeat(21), 'a1 b2 c3 d4']
+  const odd = [`'; drop table company; --`, '%', '_____', '\\', '100%', '\u0000abc', '🙂 manthan', 'ｍａｎｔｈａｎ logistics', 'mánthan logistics', '12345678901234567890', 'x'.repeat(200), `${'ab'.repeat(80)} infra`, 'U'.repeat(21), 'a1 b2 c3 d4', 'constructor']
   for (const q of odd) await find(q)
   assert.equal((await find('mánthan logistics')).results.length, 7)
   assert.equal((await find('manthan')).results.length > 0, true)
+})
+
+test('pasted text: full-width digits, no space after "M/s.", a year typed twice', async () => {
+  const wide = (text: string) => text.replace(/[!-~]/g, (c) => String.fromCharCode(c.charCodeAt(0) + 0xfee0))
+  assert.equal((await find(wide('U16488TG1997PTC100685'))).kind, 'number')
+  assert.equal((await find('M/s.Manthan Logistics Pvt.Ltd.')).results[0]?.match, 'exact')
+  assert.deepEqual((await find('1997 1997')).hints?.years, ['1997'])
+})
+
+test('a company number with an extra digit is close, not exact, unless a space sets the digit apart', async () => {
+  const extra = await find('U16488TG1997PTC1006855')
+  assert.equal(extra.kind, 'number-close')
+  assert.equal(extra.results[0]?.companyNumber, 'U16488TG1997PTC100685')
+  assert.equal((await find('U16488 TG 1997 PTC 100685 2012')).kind, 'number')
+  assert.equal((await find('Manthan LogisticsU16488TG1997PTC100685Active')).kind, 'number')
+})
+
+test('"tamilnadu" is Tamil Nadu, alone and with a name', async () => {
+  for (const [short, full] of [['tamilnadu', 'tamil nadu'], ['Manthan TamilNadu 1997', 'manthan tamil nadu 1997']] as const) {
+    const [a, b] = [await find(short), await find(full)]
+    assert.ok(a.results.length && a.hints?.found.state)
+    assert.deepEqual(a, b)
+  }
 })
