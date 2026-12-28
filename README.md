@@ -78,7 +78,7 @@ Browser tests cover seven widths from 320 to 1440 px, keyboard use, filters, slo
 - If a name and a complete company number disagree, the number wins and the page does not mention it. Of two numbers, only the first is used.
 - "Back to results" returns to the top of the list. The browser's Back button keeps your place.
 - The page needs JavaScript.
-- All results are on one page. That is fine for 600 companies (one letter finds 141 at most), but not for millions. Ranking and counting would then move into SQL, with paging.
+- All results are on one page. That is fine for 600 companies (one letter finds 141 at most), but not for millions. Ranking and counting would then move into SQL, with paging. A small trial with 40,000 invented companies showed why: a word shared by 5,876 of them took 5.8 seconds, only 0.05 of them in the database.
 - There is no limit on how many searches one visitor can make.
 
 ## Where things are
@@ -91,7 +91,17 @@ Browser tests cover seven widths from 320 to 1440 px, keyboard use, filters, slo
 | `test/`, `analysis/benchmark/` | Tests and measurements |
 | `docs/production-setup.md` | How the live database is set up |
 | `task.md` | The brief, and every decision with its date |
-| `ai-chats/` | Every AI conversation for this project, exported by `scripts/export_chats.py` |
+| `ai-chats/` | The AI conversations, see below |
+
+## Reading the AI conversations
+
+The Claude Code chats are copied word for word by `scripts/export_chats.py`. Nobody rewrote or shortened a message.
+
+- **Start with** `lead-14057ee0.md`, the main conversation. Then `teammate-designer.md` and `teammate-search-engineer.md`, where the applicant also spoke to those agents directly.
+- **Search for `## User (`** to jump between the applicant's messages.
+- The files are large. If GitHub shows one as plain text or not at all, use its "Raw" button.
+- **Left out:** what each tool printed is replaced by its length, because it is mostly file contents and logs. The commands themselves are there. Passwords, database addresses, emails, a personal link and private words are replaced by a marker.
+- **Not exported:** two short Claude Code sessions, one that only checked usage and one that only tried to sign in to Neon.
 
 ## Credit
 

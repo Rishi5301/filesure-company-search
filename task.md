@@ -280,14 +280,14 @@ All four are required, and every link must open for anyone without signing in. L
 - [ ] **AI chats**: every conversation with AI for this task, full and unedited
   - Saved as Markdown (`.md`) in a folder named `ai-chats` in the repository. Not PDF or screenshots.
   - For Claude Code, Cursor or another editor: export the chat history into that same folder.
-  - For Claude.ai or ChatGPT: also paste share links in the form (one per line, up to 10), and save the `.md` with a chat-export browser extension.
+  - For chats in a web page: also paste share links in the form (one per line, up to 10), and save the `.md` with a chat-export browser extension.
   - Never ask the AI to write out the chat: "that is a rewrite, not the chat".
   - Open each file and check it shows your own messages in full.
 - [ ] **Video**: YouTube (unlisted), Loom or Google Drive, viewable by anyone with the link. About 5 minutes, 10 at most, showing screen, face and voice.
 
 The form also has an optional note ("Anything we should know?", 600 characters) and two required confirmations: the video is in your own words and not read from a script; and it shows screen, face and voice, with every link opening without sign-in.
 
-The form marks the chat links field as required and shows only Claude.ai/ChatGPT share links as examples. It does not say what to paste if all the work was done in Claude Code.
+The form marks the chat links field as required and shows only share links to web chats as examples. It does not say what to paste for work done in Claude Code.
 
 ## The video
 
