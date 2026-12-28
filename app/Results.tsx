@@ -90,7 +90,7 @@ function Found({ q, filters, answer }: Props & { answer: SearchResponse }) {
   const about = kind === 'facts' && hints ? ` ${facts(hints)}` : ` for “${q}”`
   const notes = [
     ...readAs.map((r) => `You typed “${r.typed}”. We searched for “${r.used}”.`),
-    ...(hints && kind === 'name' && results.length ? hintNotes(hints) : []),
+    ...(hints && kind === 'name' && results.length ? hintNotes(hints, all) : []),
     nameMatches(results),
     ...(hints && kind === 'facts' ? ignoredNote(hints) : []),
     kind === 'facts' && results.length > 1 ? 'Add part of a company name to narrow the list.' : '',

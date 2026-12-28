@@ -134,6 +134,14 @@ test('filters on a phone: the sheet shows exactly as many companies as its butto
   await expect(rows(page)).toHaveCount(28)
 })
 
+test('a typed state or year that does not fit is explained, for one company and for several', async ({ page }) => {
+  await page.goto('/?q=jaldhara trading 2012 kerala')
+  await expect(page.getByText('This company is not in Kerala.')).toBeVisible()
+  await expect(page.getByText('This company was not incorporated in 2012.')).toBeVisible()
+  await page.goto('/?q=manthan logistics 1950')
+  await expect(page.getByText('None of them was incorporated in 1950.')).toBeVisible()
+})
+
 test('a match on a previous name says so, after the companies that have the name today', async ({ page }) => {
   await page.goto('/?q=harbourly electricals')
   await expect(page.getByText('4 current-name matches · 3 previous-name matches')).toBeVisible()

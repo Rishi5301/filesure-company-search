@@ -111,11 +111,37 @@ Measured on 28 December 2026 with `latency.ts`, from a computer in India to the 
 | 1 or 2 letters | 2 | 0.8 / 1.4 | 343 / 519 |
 | no match | 6 | 2.0 / 2.3 | 776 / 1904 |
 
-- One plain round trip took 117 / 242 ms (40 samples), so distance is most of the full time. These are not the times of the deployed site, which runs next to the database and is not measured yet.
+- One plain round trip took 117 / 242 ms (40 samples), so distance is most of the full time. These are not the times of the deployed site, which runs next to the database: see below.
 - Database execution comes from `EXPLAIN ANALYZE` on the same SQL, run again. Planning adds 0.6 / 1.9 ms.
 - Cold: a new connection plus one tiny query took 1,018 ms p50 (10 samples). With the database asleep it took 2,149 and 2,197 ms (2 samples).
 - With 20 searches per kind, p95 is the second-slowest one, so it is rough. The internet line was unstable: two earlier attempts failed and were discarded.
-- To do once the site has a database: measure "no match" and its round trips there, then decide whether to make it faster.
+
+### The live site
+
+Measured on 28 December 2026 at 22:51 IST from one computer in India: 25 different requests of each kind, one at a time, over an open connection, after 5 warm-up requests. Full time in milliseconds, including the trip to the site and back. No request failed.
+
+| Request | Samples | p50 | p95 | Slowest |
+|---|---|---|---|---|
+| exact name | 25 | 163 | 178 | 200 |
+| misspelled name | 25 | 158 | 168 | 187 |
+| previous name | 25 | 154 | 173 | 175 |
+| company number, exact | 25 | 158 | 170 | 189 |
+| company number, close | 25 | 160 | 205 | 211 |
+| name and year | 25 | 159 | 180 | 196 |
+| no match | 25 | 152 | 170 | 321 |
+| company page | 25 | 169 | 214 | 242 |
+
+- With 25 samples, p95 is the second-slowest one, so it is rough.
+- "No match" is as fast as the others here, so it was left as it is.
+- **Cold start, 1 sample:** the database had gone to sleep by itself 54 seconds earlier (Neon's own status showed it). The first search took 1.09 seconds on a new connection, the next three 0.31 to 0.39. A second attempt was not counted, because the database was already awake.
+- **Connections matter:** a first test run opened a new connection for every search and stopped when one timed out before its request was sent. The test then reused its connections, and all 447 searches were answered. A later run was discarded because this computer's internet connection dropped. We did not find out why the first one timed out, and cannot rule out the hosting.
+
+### Checks on the live site
+
+These show that the live site gives the same answers as the tested code. They do not measure accuracy.
+
+- **447 searches**, taken from every benchmark set (all 90 previous names, about 14 or more from each other set): all gave the same companies, in the same groups, as the local run in `postgres.json`. 116 of them find nothing, there and here. The other 331 returned 846 results, which are 295 different companies, because a company can answer several searches.
+- **All 600 companies**, each looked up by its number: name, state, date, status and capital equal `data/companies.csv`.
 
 ## Limits
 

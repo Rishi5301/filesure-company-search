@@ -1,8 +1,6 @@
 # Setting up the production database
 
-**Status: approved on 28 Dec 2026, not run yet.** The commands were rehearsed on a temporary local database. The steps in the Neon and Vercel websites come from their documentation (28 Dec 2026).
-
-What remains: the production database needs its tables, its 600 companies and a password for `app_reader`, the role the site uses, which can only read. Then Vercel needs that role's address.
+**Status: done on 28 Dec 2026.** Both migrations are applied, all 600 companies and 90 previous names are loaded, every check passed, and the live site connects as `app_reader`, the role that can only read. The guide stays for the next time, for example a new database. For new data, only steps 1, 3 and 4 are needed.
 
 **Rules for secrets**
 
@@ -49,6 +47,8 @@ Every row must say `true`, and it must say `app_reader can read every table and 
 Keep this terminal open for step 7.
 
 ## 5. Give app_reader a real password
+
+Not needed the first time (28 Dec 2026): Neon already gave a working address for `app_reader`. Do this if step 6 shows no password, or if the password may have leaked.
 
 The migration gives it a random password that nobody has seen. In Neon, on branch `production`: **Postgres database > Roles**, then **Reset password** in the menu of `app_reader`. Close the window without copying: the next step copies the whole address.
 

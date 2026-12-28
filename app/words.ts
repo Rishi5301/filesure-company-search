@@ -11,14 +11,14 @@ export function facts({ states, years }: Hints) {
 
 export const hiddenByFilters = (n: number) => `${count(n, 'matching company is', 'matching companies are')} hidden by your filters`
 
-/** What the typed state and year did, for a search that also has a name. */
-export function hintNotes({ states, years, ignored, found, hidden }: Hints): string[] {
+/** What the typed state and year did, for a search that also has a name. `all` counts every match, also those hidden by filters. */
+export function hintNotes({ states, years, ignored, found, hidden }: Hints, all: number): string[] {
   const state = either(states)
   const year = either(years)
   const notes: string[] = []
   if (found.state && found.year && !found.both) notes.push(`None of them matches both ${state} and ${year}.`)
-  if (states.length && !found.state) notes.push(`None of them is in ${state}.`)
-  if (years.length && !found.year) notes.push(`None of them was incorporated in ${year}.`)
+  if (states.length && !found.state) notes.push(`${all === 1 ? 'This company is not' : 'None of them is'} in ${state}.`)
+  if (years.length && !found.year) notes.push(`${all === 1 ? 'This company was not' : 'None of them was'} incorporated in ${year}.`)
   const hide = (n: number, where: string) => n && notes.push(`${count(n, 'company', 'companies')} ${where} ${n === 1 ? 'is' : 'are'} hidden by your filters.`)
   if (found.both) hide(hidden.both, `in ${state} from ${year}`)
   else {

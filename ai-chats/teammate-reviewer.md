@@ -588,3 +588,179 @@ The search itself is strong: I found no wrong or missing company in about 3,500 
 6. How it was tested, keeping accuracy separate from consistency with the model.
 7. The limits above.
 8. Where the AI chats are, and the Dakshina data credit and licence.
+
+## Message from another agent (2026-12-28 14:34 UTC)
+
+<teammate-message teammate_id="team-lead" summary="Critical submission audit against the original assignment">
+Please audit our submission against the original FileSure assignment, critically and with evidence. The user asked for an independent view: look for what would lose marks, not for confirmation.
+
+Start from the original page, https://careers.filesure.in/project (public, plain request), not only our notes in task.md; report anything task.md has wrong or left out. Never open or mention the user's personal application link.
+
+Judge every requirement and every scoring category (AI steering 35, architecture 20, functionality 20, presentation 15, design 10). For each: what the brief says, what we have, evidence (file and line, command output, or a search you ran), and the gap. Also cover:
+- README: would a stranger understand the problem, the solution, the limits and the decisions in two minutes? Is any claim wrong, unsupported or out of date?
+- Architecture explanation, and whether the user could explain and change the code live.
+- Reproducibility: clone the PUBLIC repository into a new empty folder on disk (not /tmp, which is in memory) and follow only the README. Report each step that fails or surprises. Remove only that folder afterwards.
+- Deployment instructions (docs/production-setup.md).
+- Accessibility: run what you can locally (keyboard, names and roles, contrast, 200% zoom, reduced motion). Say what was not tested.
+- AI conversations in ai-chats/: complete, real, readable, and do the user's own messages show in full? Is anything hard for a human judge to follow? Do not edit any export.
+- Public repository: leftover files, private details, licence of the fonts, confusing documents, broken links.
+- Functionality: search as a chartered accountant or lawyer would, with your own queries that are not in our test files. Report wrong, missing or confusing answers.
+
+Limits: read-only for the repository; no Neon (development or production). Do not send anything to the live site before 20:25 IST, because I am measuring how it wakes up; after that a few normal visits are fine. Use the local app (npm run local) for everything else. No new product features: propose only fixes, small and worth doing tonight, and list the rest as accepted limits.
+
+I am changing app/words.ts now (singular wording: "This company was not incorporated in 2012"), so ignore that line. Report back ranked: must fix before submission, should fix, optional; each with evidence and rough effort. Also give an honest score range per category with the reason. Keep the report under about 900 words.
+</teammate-message>
+
+**Tool call: Bash**
+
+``````json
+{
+  "command": "date; mkdir -p /tmp/claude-1000/s/426679211475/scratchpad/review2 && cd /tmp/claude-1000/s/426679211475/scratchpad/review2 && curl -s -m 30 -o project.html -w '%{http_code} %{url_effective} %{size_download}\\n' https://careers.filesure.in/project; python3 - <<'E'\nimport re,html\nt=open('project.html').read()\nb=re.sub(r'(?s)<(script|style).*?</\\1>','',t)\nb=re.sub(r'<(/?(p|li|h\\d|div|tr|section|br|td|button|a)\\b)[^>]*>',r'\\n',b)\nb=html.unescape(re.sub(r'<[^>]+>','',b))\nprint(re.sub(r'\\n\\s*\\n+','\\n',b)[:14000])\nprint('LINKS',sorted(set(re.findall(r'(?:href|src)=\"([^\"]+)\"',t))))\nE",
+  "description": "Fetch the public assignment page"
+}
+``````
+
+**Tool call: Bash**
+
+``````json
+{
+  "command": "git fetch -q origin 2>&1; git status -sb | head -20; git log --format='%h %ad %s' --date=iso | head -20; git remote -v | head -1; git ls-files | grep -v analysis/ ; cat README.md",
+  "description": "Read repository state and README"
+}
+``````
+
+_Tool output: 1122 characters, not included._
+
+_Tool output: 8721 characters, not included._
+
+**Tool call: Bash**
+
+``````json
+{
+  "command": "cd /tmp/claude-1000/s/426679211475/scratchpad/review2 && python3 - <<'E'\nimport json,re,glob\nP='/home/rajarshi-verma/.claude/projects/-home-rajarshi-verma-Desktop-filesure/'\nred=lambda s: re.sub(r'(?:https?://)?careers\\.filesure\\.in/a/\\S+','[personal link removed]',re.sub(r'/a/[\\w-]+/[\\w-]+','[personal path removed]',re.sub(r'[\\w.+-]+@[\\w-]+\\.[\\w.]+','[email]',s)))\nfor f in ['14057ee0-3be1-4db4-ae37-43fcc88777d2.jsonl']:\n    n=0\n    for i,l in enumerate(open(P+f)):\n        try:e=json.loads(l)\n        except: continue\n        if e.get('type')!='user': continue\n        c=e['message']['content']\n        if isinstance(c,str): continue\n        for b in c:\n            if b.get('type')!='tool_result': continue\n            t=b.get('content'); t=t if isinstance(t,str) else '\\n'.join(x.get('text','') for x in t if isinstance(x,dict))\n            if 'near-twins' in t and 'People rarely type' in t:\n                n+=1; print('=== line',i,len(t),e.get('timestamp')); \n                if n<=3: open(f'brief{n}.txt','w').write(red(t))\nE\nls -la; head -c 9000 brief1.txt",
+  "description": "Find the brief text saved in this project's session log"
+}
+``````
+
+**Tool call: Bash**
+
+``````json
+{
+  "command": "D=/home/rajarshi-verma/filesure-audit-clone-$$; echo $D > /tmp/claude-1000/s/426679211475/scratchpad/review2/clonedir; test -e $D && echo EXISTS; mkdir $D && cd $D && git clone -q https://github.com/Rishi5301/filesure-company-search.git repo && cd repo && git log --oneline | head -3 && node -v && (time npm ci) 2>&1 | tail -15 && ls -a",
+  "description": "Clone the public repository into a new folder and install",
+  "timeout": 300000
+}
+``````
+
+**Tool call: Bash**
+
+``````json
+{
+  "command": "git diff | head -150; cat next.config.ts; git show --stat c38d758 d89fcf1 | head -60; cat docs/production-setup.md | head -60; ls .agents .codex .claude; head -20 AGENTS.md"
+}
+``````
+
+_Tool output: 9550 characters, not included._
+
+_Tool output: 646 characters, not included._
+
+_Tool output: 19482 characters, not included._
+
+**Tool call: Bash**
+
+``````json
+{
+  "command": "cd /tmp/claude-1000/s/426679211475/scratchpad/review2 && tail -c 3300 brief1.txt; echo; cd /home/rajarshi-verma/Desktop/filesure; cat .codex/config.toml | sed -E 's/(key|token|secret|password)[^=]*=.*/\\1 = [hidden]/I'; ls -la --time-style=full-iso AGENTS.md .codex .agents skills-lock.json | cut -c1-140; find ~/.codex -maxdepth 6 -name '*.jsonl' -newermt '2026-12-26' 2>/dev/null | while read f; do echo \"$f $(grep -c '' \"$f\") filesure:$(grep -c 'Desktop/filesure' \"$f\")\"; done | head -20; ls -la --time-style=long-iso ~/.claude/projects/-home-rajarshi-verma-Desktop-filesure/*.jsonl ai-chats ~/.claude/projects/-home-rajarshi-verma-Desktop-filesure/*/subagents/*.jsonl; ls -d ~/.claude/projects/*filesure*"
+}
+``````
+
+**Tool call: Bash**
+
+``````json
+{
+  "command": "D=$(cat /tmp/claude-1000/s/426679211475/scratchpad/review2/clonedir)/repo; cd $D && (setsid npm run local > ../local.log 2>&1 & echo $! > ../local.pid); sleep 14; cat ../local.log; grep '^DATABASE_URL=' ../local.log > .env.local; (setsid npm run dev -- -p 4600 > ../dev.log 2>&1 & echo $! > ../dev.pid); sleep 8; cat ../dev.log; curl -s 'localhost:4600/api/search?q=jaldara+trading' | head -c 400; echo; curl -s -o /dev/null -w '%{http_code} %{time_total}\\n' 'localhost:4600/?q=manthan+logistics+2012'; git status --short",
+  "description": "Follow the README in the clone: database and dev server",
+  "timeout": 90000
+}
+``````
+
+_Tool output: 9947 characters, not included._
+
+_Tool output: 1105 characters, not included._
+
+## Message from another agent (2026-12-28 17:20 UTC)
+
+<teammate-message teammate_id="team-lead" summary="Independent review before submission">
+The computer restarted at about 22:25 and cut off your submission audit. It is about 22:53 IST and the deadline is 23:59, so please finish the same audit in at most 12 minutes, most important first. Your files in /tmp and your local servers are gone; your clone folder in the home directory may still be there (reuse it, then remove only that folder).
+
+Order: (1) anything that could disqualify us or stop a judge: public repository contents, ai-chats/ completeness and readability against the exact wording of the brief you already extracted, broken README links or steps; (2) wrong or unsupported claims in README.md; (3) your own searches as an accountant or lawyer, against the local app; (4) accessibility checks that are quick; (5) score ranges.
+
+The live-site ban is lifted: a few normal visits are fine. Everything else from the first message still applies: read-only for the repository, no Neon, no new features. The working copy has uncommitted changes of mine (documents, app/words.ts, app/Results.tsx, one browser test); I am about to commit them.
+
+Report at most 600 words: must fix tonight, should fix tonight if under 5 minutes, accepted limits, score range per category, and what you did not get to check.
+</teammate-message>
+
+**Tool call: Bash**
+
+``````json
+{
+  "command": "date; ls -d ~/filesure-audit-clone-* 2>/dev/null; mkdir -p /tmp/claude-1000/s/426679211475/scratchpad/review2; cd /home/rajarshi-verma/Desktop/filesure; git fetch -q; git status -sb; git log --format='%h %ad %s' --date=iso | head -5; ls -la --time-style=long-iso ai-chats; python3 - <<'E'\nimport json,glob,os,re\nred=lambda s: re.sub(r'/a/[\\w-]+/[\\w-]+','[link]',re.sub(r'postgres\\S+','[db]',s))\nfor f in sorted(glob.glob(os.path.expanduser('~/.codex/sessions/2026/12/2*/*.jsonl'))):\n    L=[]\n    for l in open(f):\n        try:L.append(json.loads(l))\n        except: pass\n    cwd={(e.get('payload') or {}).get('cwd') for e in L if e.get('type') in('session_meta','turn_context')}\n    if not any('filesure' in str(c) for c in cwd): continue\n    um=[e['payload'].get('message','') for e in L if e.get('type')=='event_msg' and (e.get('payload') or {}).get('type')=='user_message']\n    print(os.path.basename(f)[8:27],os.path.basename(f)[-18:],cwd,'source',str(L[0].get('payload',{}).get('source'))[:60],'user msgs',len(um))\n    for m in um: print('   >',red(m)[:260].replace('\\n',' '))\nE"
+}
+``````
+
+**Tool call: Bash**
+
+``````json
+{
+  "command": "cd /home/rajarshi-verma/Desktop/filesure; for f in ai-chats/*.md; do echo \"$f $(wc -c <$f) User:$(grep -c '^## User' $f) Claude:$(grep -c '^## Claude' $f)\"; done; python3 - <<'E'\nimport re\nt=open('ai-chats/lead-14057ee0.md').read()\nfor m in re.finditer(r'(?m)^## User \\((.*?)\\)\\n\\n(.*?)(?=^## |^\\*\\*Tool call|^_Tool output)',t,re.S): print(m[1],len(m[2]),'|',m[2][:110].replace('\\n',' '))\nE\ngrep -c \"not included\" ai-chats/*.md; grep -nE \"careers.filesure.in/a/[A-Za-z0-9]{3,}|npg_[A-Za-z0-9]{6,}|ep-[a-z]+-[a-z]+-[a-z0-9]+|gho_|vercel_[A-Za-z0-9]{10}|sk-[A-Za-z0-9]{20}\" -r ai-chats docs task.md CLAUDE.md README.md | cut -c1-140 | head; curl -s -o /dev/null -w 'repo %{http_code}\\n' https://github.com/Rishi5301/filesure-company-search; for f in lead-14057ee0 teammate-designer; do curl -sL -o /dev/null -w \"$f %{http_code} %{size_download}\\n\" https://raw.githubusercontent.com/Rishi5301/filesure-company-search/main/ai-chats/$f.md; done; curl -s https://api.github.com/repos/Rishi5301/filesure-company-search/actions/runs?per_page=4 | python3 -c \"import json,sys;[print(r['head_sha'][:7],r['status'],r['conclusion']) for r in json.load(sys.stdin)['workflow_runs']]\""
+}
+``````
+
+**Tool call: Bash**
+
+``````json
+{
+  "command": "D=$(ls -d ~/filesure-audit-clone-* 2>/dev/null | head -1); if [ -z \"$D\" ]; then D=~/filesure-audit-clone-b; mkdir $D; git clone -q https://github.com/Rishi5301/filesure-company-search.git $D/repo; fi; cd $D/repo && git checkout -q -- . && rm -f AGENTS.md && git pull -q; git log --oneline | head -1; [ -d node_modules ] || npm ci 2>&1 | tail -3; (setsid npm run local > ../local.log 2>&1 &); sleep 12; grep '^DATABASE_URL=' ../local.log > .env.local; cat ../local.log | tail -3; (setsid npm run dev -- -p 4600 > ../dev.log 2>&1 &); sleep 6; tail -4 ../dev.log; curl -s -o /dev/null -w '%{http_code}\\n' localhost:4600/; npx tsc --noEmit | tail -3; git status --short",
+  "description": "Follow the README steps in the public clone",
+  "timeout": 150000
+}
+``````
+
+_Tool output: 22705 characters, not included._
+
+_Tool output: 6864 characters, not included._
+
+_Tool output: 476 characters, not included._
+
+**Tool call: Bash**
+
+``````json
+{
+  "command": "cd /home/rajarshi-verma/Desktop/filesure; python3 - <<'E'\nimport json,re,glob,os\nP=os.path.expanduser('~/.claude/projects/-home-rajarshi-verma-Desktop-filesure/')\nex=''.join(open(f).read() for f in glob.glob('ai-chats/*.md'))\nnorm=lambda s:re.sub(r'\\s+',' ',s).strip()\nE=norm(ex); tot=miss=0\nfor f in glob.glob(P+'*.jsonl')+glob.glob(P+'*/subagents/*.jsonl'):\n    for l in open(f):\n        e=json.loads(l); q=e.get('attachment') or {}\n        o=(e.get('origin') or q.get('origin') or {}).get('kind')\n        if o!='human': continue\n        c=q.get('prompt') if q.get('type')=='queued_command' else (e.get('message') or {}).get('content')\n        for b in ([{'type':'text','text':c}] if isinstance(c,str) else c or []):\n            if b.get('type')!='text': print('non-text human block',b.get('type'),os.path.basename(f)[:20]); continue\n            tot+=1\n            if norm(b['text'])[:4000] not in E: miss+=1; print('missing?',os.path.basename(f)[:20],e.get('timestamp'),re.sub(r'/a/\\S+','[link]',b['text'])[:100])\nprint('human texts',tot,'not verbatim',miss)\nprint('interrupts/denials',ex.count('Request interrupted'),'personal link removed',ex.count('[personal link removed]'),'private',ex.count('[private text removed]'),'db',ex.count('[database address removed]'))\nE\ngrep -c \"pasted_content\" ai-chats/lead-14057ee0.md; for f in lead-14057ee0 teammate-designer teammate-reviewer; do curl -s -H 'User-Agent: Mozilla/5.0' https://github.com/Rishi5301/filesure-company-search/blob/main/ai-chats/$f.md > /tmp/claude-1000/s/426679211475/scratchpad/review2/$f.html; echo \"$f $(grep -oE '\"(large|truncated|isTooBig|renderedFileInfo|viewable)\":[a-z]+|too large|can.t show files|\"richText\":(null|\".{20})|Sorry about that|View raw' /tmp/claude-1000/s/426679211475/scratchpad/review2/$f.html | sort | uniq -c | tr '\\n' ';')\"; done\nfor p in $(grep -oE '`[a-zA-Z_./-]+/[a-zA-Z_./-]*`' README.md | tr -d '`' | sort -u); do [ -e \"$p\" ] || echo \"README path missing: $p\"; done; for u in https://filesure-company-search-gamma.vercel.app https://github.com/google-research-datasets/dakshina https://creativecommons.org/licenses/by-sa/4.0/; do curl -sL -o /dev/null -w \"%{http_code} %{time_total}s $u\\n\" $u; done; sed -n 1,12p ai-chats/lead-f7f261d4.md"
+}
+``````
+
+**Tool call: Bash**
+
+``````json
+{
+  "command": "cd /tmp/claude-1000/s/426679211475/scratchpad/review2 && cat > q.py <<'E'\nimport json,urllib.request,urllib.parse\ndef s(q,**f):\n    return json.load(urllib.request.urlopen('http://localhost:4600/api/search?'+urllib.parse.urlencode({'q':q,**f})))\nfor q in [\"M/s Sahyadriya Steels Pvt. Ltd.\",\"sahyadri steel\",\"vasundara health care\",\"nilgirika agro\",\"lotus feild software\",\"rangolia steels\",\"westbrook trading\",\"zephyrs foods\",\"quilon textiles\",\"yashodip packaging\",\"devgiri & sons\",\"indrayani foods 2020 gujarat\",\"bluepeak infra pvt ltd vs ltd\",\"chandika\",\"kaveria chemicals wb\",\"tarangini steels delhi strike off\",\"U78609RJ2019PTC14521\",\"RJ2019PTC145210\",\"CIN - U78609RJ2019PTC145210\",\"145210\",\"harbourly electricals (formerly)\",\"falconry logistics karnataka 2013\",\"girnar infra (i) ltd\",\"udayan healthcare kerela\",\"Everline Agro Private Limited Gujarat 1987\",\"orchidale electicals limitd\",\"parvatiya\",\"software company in delhi\",\"AAROHAN CHEMICALS INDIA PRIVATE LIMITED\",\"manthan logistics pvt ltd telangana active\"]:\n    a=s(q); r=a['results']; print(f\"{q!r}: {a['kind']} {len(r)} | \"+'; '.join(f\"{x['name']}/{x['state']}/{x['incorporated'][:4]}{' OLD '+x['matchedOldName'] if x['matchedOldName'] else ''}\" for x in r[:2]),'| try',[(t['query'],t['count']) for t in a['tryInstead']][:3])\nE\npython3 q.py\nD=$(ls -d ~/filesure-audit-clone-*/repo); cd $D; (timeout 110 npm test > ../test.log 2>&1 &)\ncat > a11y.mjs <<'E'\nimport { chromium } from '@playwright/test'\nconst b=await chromium.launch(); const B='http://localhost:4600'\nfor (const [n,w] of [['200% of 1280',640],['400% of 1280',320]]) { const p=await(await b.newContext({viewport:{width:w,height:400},reducedMotion:'reduce'})).newPage()\n for (const u of ['/','/?q=kaveriya','/?q=harbourly electricals','/company/U16488TG1997PTC100685']) { await p.goto(B+u); await p.locator('h1').waitFor(); await p.waitForTimeout(400); console.log(n,u,await p.evaluate(()=>({over:document.documentElement.scrollWidth-innerWidth, h1:document.querySelectorAll('h1').length, lang:document.documentElement.lang, noName:[...document.querySelectorAll('a,button,input,select')].filter(e=>!(e.innerText||e.ariaLabel||e.labels?.length)).length, small:[...document.querySelectorAll('a,button,select,input')].filter(e=>{const r=e.getBoundingClientRect();return r.width&&(r.height<24||r.width<24)}).length, anim:document.getAnimations().filter(a=>a.effect.getTiming().iterations===Infinity).length}))) } }\nconst p=await(await b.newContext({viewport:{width:1366,height:768}})).newPage(); await p.goto(B+'/?q=kaveriya'); await p.locator('main li a.row').first().waitFor(); await p.waitForTimeout(400)\nconst seq=[]; for(let i=0;i<12;i++){await p.keyboard.press('Tab'); seq.push(await p.evaluate(()=>{const e=document.activeElement,s=getComputedStyle(e),c=getComputedStyle(e.closest('.search-card')||e);return (e.ariaLabel||e.id||e.textContent||e.tagName).trim().slice(0,22)+(s.outlineStyle!=='none'||c.boxShadow!=='none'?'':' NOFOCUSRING')}))} console.log(seq)\nconsole.log('skip link',await p.locator('a[href^=\"#\"]').count())\nawait b.close()\nE\ntimeout 80 node a11y.mjs; rm a11y.mjs; grep -n \"prefers-reduced\" app/styles.css; tail -12 ../test.log",
+  "description": "Run new searches, accessibility checks and tests in the clone",
+  "timeout": 170000
+}
+``````
+
+_Tool output: 1173 characters, not included._
+
+_Tool output: 5099 characters, not included._
+
+**Tool call: Bash**
+
+``````json
+{
+  "command": "for u in '/api/search?q=vasundara+health+care' '/company/U16488TG1997PTC100685' '/?q=manthan+logistics+2012'; do curl -s -o /tmp/claude-1000/s/426679211475/scratchpad/review2/o -w \"%{http_code} %{time_total}s $u \" \"https://filesure-company-search-gamma.vercel.app$u\"; grep -oE 'Vasundhra Healthcare Private Limited|Manthan Logistics Private Limited' /tmp/claude-1000/s/426679211475/scratchpad/review2/o | sort | uniq -c | head -2; echo; done\nD=$(ls -d ~/filesure-audit-clone-*); echo \"$D\"; grep -E '^# (tests|pass|fail)' $D/test.log\nfor p in $(pgrep -f 'next dev -p 4600|scripts/db.ts local|next-server|embedded-postgres|next/dist'); do [[ \"$(readlink /proc/$p/cwd)\" == $D* ]] && { echo stop $p; kill $p; }; done; sleep 3; for p in $(pgrep -u $USER .); do [[ \"$(readlink /proc/$p/cwd 2>/dev/null)\" == $D* ]] && echo \"still $p $(tr '\\0' ' ' </proc/$p/cmdline | cut -c1-80)\"; done; [ \"$(echo \"$D\" | wc -l)\" = 1 ] && [[ \"$D\" == $HOME/filesure-audit-clone-1725546 ]] && rm -rf -- \"$D\"; ls -d ~/filesure-audit-clone-* 2>&1 | tail -1\ncd /home/rajarshi-verma/Desktop/filesure; ls LICENSE* 2>&1; grep -n \"personal link\\|tool output\\|Tool output\" README.md; date",
+  "description": "Visit the live site, stop my servers and remove my clone"
+}
+``````
+
+_Tool output: 612 characters, not included._

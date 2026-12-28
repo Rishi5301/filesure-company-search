@@ -4695,3 +4695,175 @@ When you approve, please also tell the lead whether to keep these two additions.
 2. "tamilnadu" is recognised as Tamil Nadu.
 
 I have not committed anything or touched Neon.
+
+## Message from another agent (2026-12-28 14:34 UTC)
+
+<teammate-message teammate_id="team-lead" summary="Write the million-row benchmark proposal, no large run">
+Please write a concise proposal for the million-row benchmark. The user asked for it and will decide; do NOT run the large experiment.
+
+Cover, in this order:
+1. Realistic synthetic data: how one million companies are generated from what data/companies.csv and analysis/ really show, and where the 600 rows cannot tell us (say so, do not guess silently).
+2. Vocabulary diversity: our data has only 37 distinct words. Explain why copying it a million times would give a misleading result, and what distribution to use instead.
+3. Historical names, and duplicate names (how many companies share a name, including a few very common ones).
+4. Common-word queries: the worst case for the current query, which returns every match.
+5. pg_trgm candidate retrieval against the current approach (src/search/candidates.ts): which indexes, which SQL, same ranking code on top.
+6. Ranking quality: how to know the right answer in synthetic data, what is measured (is the right company among the candidates, and where is it ranked), and what this can NOT prove about real users.
+7. Performance: which queries, how many, warm and cold cache, one at a time and several at once, p50 and p95, import time, index build time.
+8. Resources on THIS laptop: free disk, memory, processor (measure them, read-only), and estimates of disk, memory and time for each stage, with how you got each number and how sure you are.
+9. What result would make us change the design, and what we would then change. Decide this before seeing numbers.
+10. A smaller option for tonight, if you think one is worth it, and your honest recommendation on whether to run anything before the deadline (11:59 pm IST today).
+
+Limits:
+- Temporary local PostgreSQL only (scripts/temporary-db.ts). Never Neon, neither development nor production, and no requests to the live site.
+- A small pilot to base the estimates on is fine: at most 50,000 rows, under a minute, at most 1 GB of disk. Check that /tmp is not in memory before choosing where it goes, and remove only what you created. Label pilot numbers as pilot numbers.
+- Do not change any file in the repository. Write the proposal to /tmp/claude-1000/s/426679211475/scratchpad/scale-proposal.md, at most about two pages, plain English, tables where they help. Tell me when it is ready, with your three most important points and anything you are unsure of.
+</teammate-message>
+
+## Claude (2026-12-28 14:34 UTC)
+
+I'll start by measuring the laptop, read-only, and what the 600 rows really show.
+
+**Tool call: Bash**
+
+``````json
+{
+  "command": "cd /home/rajarshi-verma/Desktop/filesure; date; uptime; findmnt -no FSTYPE,SIZE,AVAIL,TARGET -T /tmp; df -hT / /home /tmp /var/tmp | cat; free -h; nproc; lscpu | grep -E \"Model name|Core|Thread|MHz\"; lsblk -d -o NAME,ROTA,SIZE,MODEL; cat /sys/class/power_supply/A*/online 2>/dev/null\ngit log --oneline | head -4; git status --short | grep -v ai-chats | head -20\nls node_modules/@embedded-postgres/linux-x64/native/share/postgresql/extension 2>/dev/null | grep -E \"trgm|fuzzy|unaccent|control\" ; find node_modules/@embedded-postgres -name \"pg_trgm*\" -o -name \"fuzzystrmatch.control\" | head\ncat db/migrations/0001_tables.sql scripts/import.ts | head -230; sed -n '/million/p' task.md | cut -c1-500; ls analysis analysis/benchmark"
+}
+``````
+
+**Tool call: Bash**
+
+``````json
+{
+  "command": "cd /home/rajarshi-verma/Desktop/filesure; python3 - <<'E'\nimport csv,re\nfrom collections import Counter\nr=list(csv.DictReader(open('data/companies.csv')))\nend={'private','limited','pvt','ltd','india','p'}\nbase=lambda n:[w for w in re.sub(r'[^a-z0-9]+',' ',n.lower()).split() if w not in end]\ncur=[x['name'] for x in r]; old=[x['old_name'] for x in r if x['old_name']]\nprint('words per base name',Counter(len(base(n)) for n in cur+old))\nf=Counter(base(n)[0] for n in cur+old); l=Counter(base(n)[-1] for n in cur+old)\nprint('first',len(f),f.most_common(4),f.most_common()[-3:]); print('last',len(l),l.most_common(4),l.most_common()[-3:])\nprint('namesakes',Counter(Counter(cur).values())); print('old',len(old),'multi',sum('|' in o or ';' in o for o in old))\nc=set(cur); b={' '.join(base(n)) for n in cur}\nprint('old exact in current',sum(o in c for o in old),'old base in current',sum(' '.join(base(o)) in b for o in old))\nprint('states',Counter(x['state'] for x in r).most_common()); print('status',Counter(x['status'] for x in r))\nprint('India',sum('india' in n.lower() for n in cur),'private',sum('Private' in n for n in cur)); print('years',Counter(int(x['incorporated'][:4])//10*10 for x in r))\nprint('old=current share first word',sum(bool(x['old_name']) and base(x['old_name'])[0]==base(x['name'])[0] for x in r))\nE\ncat scripts/export_chats.py >/dev/null; sed -n 1,60p analysis/benchmark/README.md | cut -c1-400"
+}
+``````
+
+**Tool call: mcp__context7__resolve-library-id**
+
+``````json
+{
+  "libraryName": "PostgreSQL",
+  "query": "pg_trgm GIN index similarity operator threshold, GiST KNN"
+}
+``````
+
+_Tool output: 17188 characters, not included._
+
+_Tool output: 4497 characters, not included._
+
+_Tool output: 1036 characters, not included._
+
+**Tool call: mcp__context7__query-docs**
+
+``````json
+{
+  "libraryId": "/websites/postgresql",
+  "query": "pg_trgm gin_trgm_ops % operator similarity_threshold index support, LIKE, gin vs gist distance operator"
+}
+``````
+
+**Tool call: Bash**
+
+``````json
+{
+  "command": "cd /home/rajarshi-verma/Desktop/filesure; ls -la --block-size=K analysis/benchmark | awk '{print $5,$9}'; python3 - <<'E'\nimport json\nw=json.load(open('analysis/benchmark/words.json')); print(type(w), len(w)); \nprint(str(w)[:400])\nq=json.load(open('analysis/benchmark/queries.json')); print({k:len(v) for k,v in q.items()}); print(str(list(q.values())[0])[:200])\nE\ngrep -n -i \"dakshina\\|trgm\\|0.5%\\|trigram\" -r analysis/benchmark/*.md analysis/benchmark/*.py docs task.md | cut -c1-330 | head -30; diff <(git show 43121b8:scripts/temporary-db.ts) scripts/temporary-db.ts && echo temp-db same; ls -d /tmp/company-search-* /var/tmp 2>/dev/null"
+}
+``````
+
+_Tool output: 3500 characters, not included._
+
+_Tool output: 3656 characters, not included._
+
+## Text added by Claude Code (2026-12-28 14:38 UTC)
+
+Your response above was cut off mid-stream and only your next message is delivered. Write the complete response again from the start — no apology, no mention of the cut-off.
+
+## Message from another agent (2026-12-28 17:20 UTC)
+
+<teammate-message teammate_id="team-lead" summary="Propose ranking rules and expected searches">
+The computer restarted at about 22:25 and cut off your scale proposal. It is about 22:53 IST and the deadline is 23:59, so please finish it in at most 10 minutes, using the measurements you already have. Same sections and limits as my first message, with these changes: skip the pilot unless it fits in one minute and at most 50,000 rows; write to /tmp/claude-1000/s/426679211475/scratchpad/scale-proposal.md (create the folder if needed); mark every estimate that has no pilot behind it as a rough estimate. The large run will not happen before the deadline, so section 10 is about whether to do it afterwards. Reply with the three most important points, the time, disk and memory totals, and what you are unsure of.
+</teammate-message>
+
+## Claude (2026-12-28 17:21 UTC)
+
+The restart cleared the temporary folder. I'll measure the laptop again quickly and try one pilot: 40,000 companies, a one-minute limit, on the real disk.
+
+**Tool call: Bash**
+
+``````json
+{
+  "command": "S=/tmp/claude-1000/s/426679211475/scratchpad; mkdir -p $S /var/tmp/scale-pilot; cd /home/rajarshi-verma/Desktop/filesure; date; findmnt -no FSTYPE -T /tmp; findmnt -no FSTYPE,AVAIL -T /var/tmp; free -m | cut -c1-80; uptime\ncat > $S/pilot.ts <<'E'\nimport { createRequire } from 'node:module'\nimport { temporaryDatabase } from '/home/rajarshi-verma/Desktop/filesure/scripts/temporary-db.ts'\nimport { importCompanies } from '/home/rajarshi-verma/Desktop/filesure/scripts/import.ts'\nimport { search } from '/home/rajarshi-verma/Desktop/filesure/src/search/search.ts'\nimport { findByWords, findWords } from '/home/rajarshi-verma/Desktop/filesure/src/search/candidates.ts'\nimport { sound } from '/home/rajarshi-verma/Desktop/filesure/src/search/rules.ts'\nconst pg = createRequire('/home/rajarshi-verma/Desktop/filesure/package.json')('pg')\nconst N = 40000, t0 = performance.now(), left = () => 50000 - (performance.now() - t0)\nlet seed = 7; const rnd = () => ((seed = (seed * 48271) % 2147483647) / 2147483647)\nconst pick = (a: string[]) => a[Math.floor(rnd() * a.length)]!\nconst syl = ['ka','ri','van','sha','dha','mi','tra','lo','ne','pur','sun','ja','ga','ve','thi','ro','man','bha','su','ny','ar','el','ti','ko','du','pra','wes','lin','far','mo']\nconst coin = () => Array.from({ length: 3 + Math.floor(rnd() * 2) }, () => pick(syl)).join('')\nconst pool = Array.from({ length: 5000 }, coin)\nconst trades = ['chemicals','steels','textiles','healthcare','trading','agro','packaging','electricals','infra','foods','software','logistics', ...Array.from({ length: 188 }, coin)]\nconst zipf = (n: number) => Math.floor(n ** rnd()) - 1\nconst name = () => { const p = rnd() < 0.85; return [`${rnd() < 0.6 ? pool[Math.max(0, zipf(5001))] : coin()} ${trades[Math.max(0, zipf(201))]}${rnd() < 0.35 ? ' India' : ''} ${p ? 'Private ' : ''}Limited`, p] as const }\nconst st = [['UP','Uttar Pradesh'],['DL','Delhi'],['GJ','Gujarat'],['MH','Maharashtra'],['KL','Kerala']] as const\nasync function main() {\n  const rows = ['company_number,name,old_name,state,incorporated,status,paid_up_capital_inr']\n  for (let i = 0; i < N; i++) { const [n, p] = name(), [c, s] = st[i % 5]!, y = 1985 + Math.floor(rnd() * 39); rows.push(`U${10000 + (i % 90000)}${c}${y}${p ? 'PTC' : 'PLC'}${100000 + i},${n},${rnd() < 0.15 ? name()[0].replace('Limited', 'Ltd') : ''},${s},${y}-05-10,${rnd() < 0.6 ? 'Active' : 'Strike Off'},100000`) }\n  const t = await temporaryDatabase({ load: false }); const db = new pg.Client(t.ownerUrl); await db.connect()\n  const ms = async (what: string, f: () => Promise<any>, show = (r: any) => '' as any) => { if (left() < 0) return console.log(what, 'SKIPPED, out of time'); const s = performance.now(); const r = await f(); console.log(what, Math.round((performance.now() - s) * 10) / 10, 'ms', show(r)); return r }\n  try {\n    await ms('import', () => importCompanies(db, rows.join('\\n')), (r) => JSON.stringify(r)); await db.query('analyze')\n    const size = () => db.query(`select relname, pg_relation_size(oid) b from pg_class where relnamespace='public'::regnamespace and relkind in ('r','i') order by 2 desc limit 14`)\n    console.log((await size()).rows.map((r: any) => `${r.relname} ${(r.b / 1e6).toFixed(1)}MB`).join(', '), 'total', (await db.query('select pg_database_size(current_database())/1e6 m')).rows[0].m)\n    const w = pool[40]!, bad = w.slice(0, 3) + w.slice(4)\n    for (let i = 0; i < 3; i++) await ms(`findWords now, \"${bad}\"`, () => findWords(db, [bad], []), (r) => `${r.length} words, has right one ${r.includes(w)}`)\n    for (const c of ['chemicals', 'steels', 'software']) { await ms(`findByWords ${c}`, () => findByWords(db, [[c]]), (r) => `${r.length} rows`); await ms(`search() ${c}`, () => search(db, c), (r) => `${r.results.length} results, ${(JSON.stringify(r).length / 1e6).toFixed(1)}MB`) }\n    await ms('search() two words', () => search(db, `${w} chemicals`), (r) => r.results.length); await ms('search() misspelt two words', () => search(db, `${bad} chemicals`), (r) => r.results.length)\n    await db.query('create extension pg_trgm'); await ms('build trigram index word', () => db.query('create index on word using gin (word gin_trgm_ops)')); await ms('build trigram index sound', () => db.query('create index on word using gin (sound gin_trgm_ops)'))\n    await db.query('analyze word')\n    const sql = 'select word from word where word % $1 or sound % $2 or word like $1 || \\'%\\''\n    for (let i = 0; i < 3; i++) await ms('trigram lookup', () => db.query(sql, [bad, sound(bad)]), (r) => `${r.rows.length} words, has right one ${r.rows.some((x: any) => x.word === w)}`)\n    console.log((await db.query(`explain ${sql.replaceAll('$1', `'${bad}'`).replace('$2', `'${sound(bad)}'`)}`)).rows.map((r: any) => r['QUERY PLAN'].trim()).join(' | ').slice(0, 400))\n    // recall of one-letter slips, trigram against the current rule\n    let now = 0, tri = 0, n = 0\n    while (n < 60 && left() > 8000) { const x = pool[Math.floor(rnd() * 3000)]!; if (!(await db.query('select from word where word=$1', [x])).rowCount) continue; const k = 1 + Math.floor(rnd() * (x.length - 2)), slip = x.slice(0, k) + 'x' + x.slice(k + 1); n++; if ((await findWords(db, [slip], [])).includes(x)) now++; if ((await db.query(sql, [slip, sound(slip)])).rows.some((r: any) => r.word === x)) tri++ }\n    console.log('one-letter slips:', n, 'current finds', now, 'trigram finds', tri)\n  } finally { await db.end(); await t.stop(); console.log('total', Math.round((performance.now() - t0) / 1000), 's') }\n}\nmain()\nE\nTMPDIR=/var/tmp/scale-pilot timeout -s INT 75 npx tsx $S/pilot.ts 2>&1 | cut -c1-900; ls -A /var/tmp/scale-pilot; rmdir /var/tmp/scale-pilot; date",
+  "description": "Run a one-minute pilot with 40,000 invented companies",
+  "timeout": 110000
+}
+``````
+
+_Tool output: 2136 characters, not included._
+
+## Claude (2026-12-28 17:21 UTC)
+
+The pilot fitted in 13 seconds and showed something important, so I'll put the numbers straight into the proposal.
+
+**Tool call: Bash**
+
+``````json
+{
+  "command": "S=/tmp/claude-1000/s/426679211475/scratchpad; rm -r /var/tmp/scale-pilot/tsx-1000 && rmdir /var/tmp/scale-pilot; cat > $S/scale-proposal.md <<'E'\n# Proposal: test the search with one million companies\n\n**Status: proposal only. The large run has not happened and needs the user's approval.** Written 28 Dec 2026.\n\nHow sure each number is:\n- **[pilot]**: measured tonight in one 13-second run with 40,000 invented companies on this laptop.\n- **[scaled]**: calculated from the pilot by multiplying up.\n- **[rough]**: a rough estimate with no pilot behind it.\n\n**What the pilot already shows:** the first thing to break is not the database. It is our own ranking code on very common words. Searching `chemicals` matched 5,876 companies. The database took 0.05 s; the whole search took 5.8 s.\n\n## 1. The invented data\n\nA script with a fixed seed writes a CSV in our format, loaded by the real import.\n\n| Fact | In our 600 rows | For one million |\n|---|---|---|\n| Words in a name, without India and legal endings | Always 2 | Mostly 2, some 1, 3 and 4. **Our data cannot tell us the shares** |\n| Old name | 15%, at most one each | 15%, a few with two or more |\n| Private / India in the name | 84% / 35% | The same |\n| Status | 57% Active, others about 15% each | The same |\n| State | 10 states, 45 to 70 companies each | All states, uneven. **The real shares are unknown to us** |\n\nEvery \"unknown\" becomes a setting in the script, so we can test a low and a high value. The import now accepts one old name per company, so companies with more must be added separately.\n\n## 2. Different words\n\nOur data has 37 words: 25 invented first words and 12 trades. Copying it would keep 37 words, so finding misspelt words would look instant. It would also put about 80,000 companies behind every trade word and 40,000 behind every first word. Both results would mislead.\n\nInstead:\n- **First words:** 60% from a shared pool where a few are very common and most are rare (a Zipf distribution), 40% used only once.\n- **Trades:** about 200, also uneven, the largest near 13% of companies.\n- **Total:** about 400,000 different words [scaled: the pilot had 20,344].\n\nThese shares are assumptions, not facts. We would run 100,000 and 400,000 words and report both. Real Indian spellings can come from the Dakshina word list we already use.\n\n## 3. Old names and shared names\n\n- **Shared names in our data:** 292 names belong to one company, 100 to two, 24 to three, 4 to four and 4 to five. Keep that shape and add about 20 names with 50 to 500 companies each, to test the extreme.\n- **Old names in our data:** 30 of 90 are exactly another company's current name, and 77 of 90 are when India and legal endings are ignored. The second share comes from having so few words. Test 5% and 30%.\n\n## 4. Very common words, the worst case\n\nThe search returns every match, by design. [pilot]\n\n| Search | Companies | Database | Whole search | Answer size |\n|---|---|---|---|---|\n| software | 773 | 18 ms | 0.2 s | 0.4 MB |\n| steels | 3,520 | 30 ms | 2.6 s | 1.6 MB |\n| chemicals | 5,876 | 50 ms | 5.8 s | 2.7 MB |\n\nThe time grows faster than the number of results. The likely causes, from reading `search.ts` but not yet measured, are two steps that compare or copy the whole list again and again: `group()`, and the check for \"another company has this name today\". At one million, `chemicals` would match about 145,000 companies and send about 70 MB [scaled]. The search would take many minutes [rough], so it is unusable as it is.\n\n## 5. Finding misspelt words: now, and with pg_trgm\n\n| | Now | With pg_trgm |\n|---|---|---|\n| How | Compares the typed word with every known word | Two indexes find words that share three-letter pieces |\n| Lookup with 20,344 words [pilot] | 10 to 13 ms | 4 to 5 ms |\n| With 400,000 words | About 0.2 s [scaled] | 10 to 50 ms [rough] |\n| Found the right word, 60 one-letter slips [pilot] | 60 | 60 |\n\n```sql\ncreate index on word using gin (word gin_trgm_ops);\ncreate index on word using gin (sound gin_trgm_ops);\n-- replaces the two distance conditions in findWords(); the exact words stay as they are\nwhere word % $1 or sound % $2 or word like $1 || '%'\n```\n\nOnly `candidates.ts` changes; the same rules rank the result. The similarity threshold is a setting to test at 0.2, 0.3 and 0.4. pg_trgm does **not** help with section 4.\n\n## 6. Is the ranking still right?\n\nWe invent each search from a known company, so we know the right answer: exact name, one or two typing mistakes, a real alternative spelling, old name, name plus year, and number with mistakes. About 500 searches of each kind, plus 500 that should find nothing.\n\nMeasured separately:\n1. **Is the right company among the candidates?** Compared with checking every word.\n2. **Where is it ranked?** In the first group, lower, or missing.\n3. **How many different names share the first group?** With more words, more wrong names look similar.\n\nWe would also look at every miss, including the 0.5% of spellings that the earlier pg_trgm test lost.\n\n**This cannot prove** that real people find their company. We invent both the names and the mistakes. Only real searches would show that.\n\n## 7. Speed\n\n- **Searches:** 200 each of seven kinds (exact, misspelt, old name, one rare word, one common word, state or year alone, company number). Each search stops after 10 s.\n- **Parts timed separately:** word lookup, finding companies, sending data, ranking.\n- **Load:** one at a time, then 8 and 32 at once. Report p50 (typical) and p95 (slowest 5%).\n- **Warm and cold:** warm after one full round; cold after restarting PostgreSQL. Linux may still hold the files in memory, so \"cold\" is only partly cold.\n- **Also:** import time and the build time of each index.\n\nLaptop times say nothing exact about Neon: its processor, memory and network differ.\n\n## 8. This laptop\n\nMeasured at 22:51: Intel i7-12650H (16 threads), 15 GB memory with 8 GB free, 420 GB free on the SSD. **`/tmp` is held in memory, so the database must go to `/var/tmp`.**\n\n| Stage | Time | Disk | Memory | Based on |\n|---|---|---|---|---|\n| Write the CSV | 1 min | 0.1 GB | 1 GB | [rough] |\n| Import | 1 to 3 min | 0.7 GB, plus 1 to 2 GB of logs | 2 to 4 GB | Time and data [scaled] from 1.7 s and 28 MB for 40,000. Logs and memory [rough] |\n| pg_trgm indexes | Under 1 min | Under 0.1 GB | Under 1 GB | [scaled] from 0.1 s |\n| Accuracy searches | 10 to 20 min | - | 1 GB | [rough] |\n| Speed searches | 20 to 40 min | - | 2 to 4 GB | [rough] |\n| **Total** | **35 to 65 min** | **About 3 GB; allow 5** | **Up to 4 GB** | |\n\nLeast certain: the import's memory, because it holds the whole file at once. We would run 100,000 and 250,000 first and stop if memory use passes 6 GB.\n\n## 9. What would change the design (decided before the run)\n\n| If we see | Then we would |\n|---|---|\n| A common-word search over 1 s or 1 MB (**the pilot already exceeds both**) | First remove the repeated work in `search.ts`. Then rank and count in SQL and send one page at a time. This changes the API contract and the \"no pages\" decision, so the user decides |\n| Word lookup p95 over 50 ms | Switch `findWords` to pg_trgm |\n| pg_trgm loses more than 0.5% of the words found now | Lower the threshold, or store each word's one-letter variants |\n| Right company in the first group drops by over 2 points from 600 rows | Review the rules: forgive fewer mistakes, or rank common words lower |\n| Other searches still over 300 ms p95 with 8 at once after these changes | Test a search engine behind `candidates.ts` |\n| None of these | Keep PostgreSQL and the current rules |\n\nThe limits are our own judgement, not an outside standard.\n\n## 10. Recommendation\n\n- **Before the deadline: run nothing more.** The pilot already gave the most useful finding.\n- **Afterwards: yes, in two steps.** First find and fix the slow ranking step and repeat the 40,000 test, which takes minutes. Then do the million-row run. Running it first would mostly measure a problem we already know about.\n- **What we can honestly say today:** the live search is fast for 600 companies, and the database part looks ready to grow. The ranking code is not ready for very common words at a large scale.\nE\nwc -w $S/scale-proposal.md; ls -d /var/tmp/scale-pilot /tmp/company-search-* 2>&1; pgrep -af \"bin/postgres -D\" | cut -c1-80; cd /home/rajarshi-verma/Desktop/filesure; git status --short | head; date",
+  "description": "Write the proposal and clean up the pilot"
+}
+``````
+
+_Tool output: 754 characters, not included._
+
+## Claude (2026-12-28 17:22 UTC)
+
+It runs longer than the two pages asked for, so I'll trim it and correct one number.
+
+**Tool call: Bash**
+
+``````json
+{
+  "command": "S=/tmp/claude-1000/s/426679211475/scratchpad; python3 - <<'E'\np='/tmp/claude-1000/s/426679211475/scratchpad/scale-proposal.md';s=open(p).read()\ndef r(a,b=''):\n    global s\n    assert s.count(a)==1,(s.count(a),a[:50]); s=s.replace(a,b)\nr(\"the largest near 13% of companies\",\"the largest near 15% of companies\")\nr(\"| Private / India in the name | 84% / 35% | The same |\\n| Status | 57% Active, others about 15% each | The same |\\n\",\"| Private, India, status | 84% Private, 35% India, 57% Active | The same |\\n\")\nr(\" The import now accepts one old name per company, so companies with more must be added separately.\")\nr(\"Copying it would keep 37 words, so finding misspelt words would look instant. It would also put about 80,000 companies behind every trade word and 40,000 behind every first word. Both results would mislead.\",\"Copies would keep 37 words, so finding misspelt words would look instant, while every trade word would match about 80,000 companies. Both results would mislead.\")\nr(\" Real Indian spellings can come from the Dakshina word list we already use.\")\nr(\" The second share comes from having so few words.\",\" The second is high because we have so few words.\")\nr(\"We would also look at every miss, including the 0.5% of spellings that the earlier pg_trgm test lost.\\n\\n\",\"We would explain every miss, including the 0.5% of spellings an earlier pg_trgm test lost.\\n\\n\")\nr(\" We invent both the names and the mistakes. Only real searches would show that.\",\" We invent both the names and the mistakes.\")\nr(\"- **Also:** import time and the build time of each index.\\n\\nLaptop times say nothing exact about Neon: its processor, memory and network differ.\",\"- **Also:** import time and the build time of each index.\\n\\nThese times will not match Neon, which has different hardware and a network in between.\")\nr(\"The limits are our own judgement, not an outside standard.\\n\\n\",\"These limits are our own judgement.\\n\\n\")\nr(\" Running it first would mostly measure a problem we already know about.\")\nopen(p,'w').write(s)\nE\nwc -w $S/scale-proposal.md; date"
+}
+``````
+
+**Tool call: SendMessage**
+
+``````json
+{
+  "to": "main",
+  "summary": "Scale proposal ready; pilot found slow ranking code",
+  "message": "The proposal is ready: /tmp/claude-1000/s/426679211475/scratchpad/scale-proposal.md. It is nearer three pages than two. /tmp is held in memory here, so another restart would delete it; copy it if you want to keep it.\n\nA pilot did fit: 40,000 invented companies in 13 seconds, on disk in /var/tmp, now deleted. No repository files changed, and I did not use Neon or the live site.\n\nTHREE MAIN POINTS\n1. Our own ranking code breaks first, not PostgreSQL. In the pilot, `chemicals` matched 5,876 companies: 0.05 s in the database, 5.8 s for the whole search, and a 2.7 MB answer. `software`, with 773 companies, took 0.2 s. At a million companies very common words would be unusable, and pg_trgm does not help with that.\n2. Copying our 37 words a million times would mislead. The test needs about 400,000 different words, spread unevenly. The real spread is unknown to us, so the proposal tests a low and a high value.\n3. Nothing more should run before the deadline. Afterwards: fix the slow ranking step, repeat the 40,000 test, then do the million rows. Sending results in pages may still be needed, and that would change the contract and the \"no pages\" decision, so it is the user's choice.\n\nTOTALS FOR THE LARGE RUN\n- Time: 35 to 65 minutes. Mostly a rough estimate.\n- Disk: about 3 GB, allow 5. The data part is scaled from the pilot; the database logs are a rough guess.\n- Memory: up to 4 GB. A rough estimate.\n\nUNSURE OF\n- The cause of the slow ranking. From reading search.ts I suspect `group()` and the \"another company has this name today\" check, but I have not measured them.\n- Import memory, because the whole file is held at once.\n- pg_trgm: it was faster (4 to 5 ms against 10 to 13 ms) and lost none of 60 one-letter mistakes, but that is a small, easy test.\n\nPLEASE CHECK: does task.md or the README say the current design already holds for millions of companies? That is not true today for very common words. An honest line would be: \"The database part looks ready to grow. Ranking very common words is not, and is the first thing to fix.\"",
+  "type": "message",
+  "recipient": "main",
+  "recipient_kind": "main",
+  "content": "The proposal is ready: /tmp/claude-1000/s/4266792…"
+}
+``````
+
+_Tool output: 100 characters, not included._
+
+_Tool output: 118 characters, not included._
+
+## Claude (2026-12-28 17:22 UTC)
+
+The proposal for the million-company test is ready. I also ran a small trial with 40,000 invented companies on this laptop, which took 13 seconds. I have deleted its database, and I did not touch the repository, Neon or the live site.
+
+1. **Our own ranking code would slow down first, not the database.** In the trial, `chemicals` matched 5,876 companies. The database took 0.05 seconds, but the whole search took 5.8 seconds. With a million companies, searches for very common words would be unusable. I haven't confirmed the cause yet, but I suspect two steps in `src/search/search.ts` that go through the whole list again and again.
+2. **Copying the 600 companies would give a misleading result.** They contain only 37 different words. A fair test needs about 400,000, and how common each one should be is an assumption.
+3. **I recommend running nothing more before the deadline.** Afterwards, fix the slow ranking step, repeat the small trial, then run the full test.
+
+| Full run | Estimate | How sure |
+|---|---|---|
+| Time | 35 to 65 minutes | Mostly a rough guess |
+| Disk | About 3 GB, allow 5 | Partly based on the trial |
+| Memory | Up to 4 GB | Rough guess |
+
+**For the submission:** don't say the current version already handles millions of companies. It is fair to say that the database part looks ready to grow, and that ranking very common words is the first thing to fix.
+
+**For you to decide later:**
+- Whether to do the full run at all.
+- Whether very large result lists may be split into pages, if fixing the ranking is not enough. That would change your earlier "no pages" decision.
+
+The proposal is about three pages, at `/tmp/claude-1000/s/426679211475/scratchpad/scale-proposal.md`. That folder is emptied when the computer restarts, so copy the file if you want to keep it.

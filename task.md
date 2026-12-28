@@ -181,6 +181,7 @@ Scope:
 - Production database: the user first planned to run `docs/production-setup.md` themselves, then authorised the lead (28 Dec, evening) to do it with the existing migration and import scripts: check the target, stop unless it is empty, and never show a credential. The lead may also set up and redeploy Vercel if that can be done securely; otherwise the user does that step.
 - The user asked the lead to continue independently to a working public application.
 - Instead of a one-off script, the existing commands got `--plan`: production goes ahead without a person only when the real plan is exactly the approved one. No force option. Asked for by the user after reviewing the script, together with keeping real exit codes and errors visible.
+- Done on 28 Dec: production is set up, the user put the `app_reader` address in Vercel, and the site connects only as `app_reader`. The live site gave the same answers as the tested code in 447 searches, and the right details for all 600 companies. Half of all live searches took about 0.16 seconds or less, also without a match, so no more optimisation for now. Numbers and limits: `analysis/benchmark/README.md`.
 - The independent reviewer joined once the frontend was complete. Fixes from that review, with two small additions:
   - "None of them matches both Kerala and 2012." replaces "No company matches both…", which was untrue.
   - Company addresses in lower case open the company, and "tamilnadu" is read as Tamil Nadu.
@@ -274,7 +275,7 @@ What they look at overall:
 
 All four are required, and every link must open for anyone without signing in. Links are tested when Send is pressed. **Without the AI chats and the video, the project is not reviewed.**
 
-- [ ] **Live page**: an `https://` link, not a file and not localhost
+- [x] **Live page**: an `https://` link, not a file and not localhost
 - [ ] **GitHub repository**: public, with all code pushed
 - [ ] **AI chats**: every conversation with AI for this task, full and unedited
   - Saved as Markdown (`.md`) in a folder named `ai-chats` in the repository. Not PDF or screenshots.
