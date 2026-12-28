@@ -4293,7 +4293,6 @@ If you agree with all four, just reply "yes to all".
 ## Message from another agent (2026-12-27 11:41 UTC)
 
 <teammate-message teammate_id="team-lead" summary="Update the text spec; no web wireframes yet">
-The user wants to review docs/wireframes-v2.md and may have it drawn through another Figma connector in ChatGPT. So please do not make web wireframes and do not call Figma for now. I copied your file into the project, and you own it there: docs/wireframes-v2.md, with the kaveriya records beside it.
 
 Please update it now, so I can show them the final text in a few minutes. Make it complete on its own: someone who has never seen our chats must be able to draw every screen from it. Include the kaveriya records in the file itself, plus the first-version page and frame ids to copy the style from, and say that those frames must not be changed.
 
