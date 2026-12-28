@@ -39,7 +39,7 @@ Problem and assumptions agreed; decisions are logged in `task.md`. The design mu
 - `npm test`: all tests, on their own throwaway database. One file: `node --import tsx --test test/search.test.ts`.
 - `npm run test:e2e`: builds the app and runs the browser tests in `test/e2e/` (once per computer first: `npx playwright install --only-shell chromium`).
 - `npm run benchmark`: compares the search with the experimental model in `analysis/benchmark/` (about 20 seconds).
-- `npm run typecheck`. `npm run migrate`, `npm run import` and `npm run check` use the development database unless told otherwise.
+- `npm run typecheck`. `npm run migrate`, `npm run import` and `npm run check` use the development database unless told otherwise. Production needs a person to type `production`, or `--plan` with the exact changes the user approved.
 
 ## Architecture
 

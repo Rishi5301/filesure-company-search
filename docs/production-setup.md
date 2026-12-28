@@ -28,7 +28,7 @@ A security warning about `sslmode` may appear in the next steps. It is harmless:
 npm run migrate -- --production
 ```
 
-It must say `PRODUCTION` and `Waiting: 0001_tables, 0002_read_only_role`. If it lists anything else, stop. Type `production` to go ahead. Either both files are applied or neither is.
+It must say `PRODUCTION` and `Waiting: 0001_tables, 0002_read_only_role`. If it lists anything else, stop. Type `production` to go ahead. Either both files are applied or neither is. Cancelling still leaves one empty table, `pgmigrations`: the migration library creates its history table before anything else. It is harmless, and the real run uses it.
 
 ## 3. Load the companies
 
@@ -66,6 +66,31 @@ Do not set this password in Neon's SQL Editor. It keeps a history of every state
 1. Open the site's address followed by `/api/search?q=manthan+logistics`. It must list 7 companies.
 2. Within a minute, run step 4 again. `Connected right now` must include `app_reader`. `neondb_owner` there would mean the site has the owner address: remove the variable at once and repeat step 6. Close Neon's SQL Editor first, because it also connects as the owner.
 3. Close the terminal. That forgets the owner address.
+
+## Without a person at the keyboard
+
+A script or an AI agent cannot type `production`, so it must pass the exact plan that was approved:
+
+```bash
+npm run migrate -- --production --plan "0001_tables, 0002_read_only_role"
+npm run import -- --production --plan "600 added, 0 updated, 0 removed, 90 old names added, 0 old names removed"
+```
+
+- The command first works out the real plan. Any difference from the approved one stops it with exit code 1, and nothing is applied or saved. There is no option to skip this.
+- So the same two commands fail the second time, on purpose: nothing is waiting any more. `--plan ""` means "nothing should be waiting".
+- Without `--plan`, production still asks a person.
+
+## If it stops halfway
+
+The migrations are one transaction, and the import is another.
+
+| Stopped | What is left |
+|---|---|
+| During the migrations | None of our tables and no `app_reader`, only the empty history table |
+| Between the two | Empty tables and `app_reader`. Run the import to finish |
+| During the import | The same: no companies and no import record |
+| Connection lost at the moment of saving | All of that step or none of it. `check` shows which |
+| A check fails after the import | The data stays, and the command reports a failure |
 
 ## Undoing each step
 

@@ -180,6 +180,7 @@ Scope:
 - Headline: "Find the right company", not one naming five companies: that is too specific to this dataset, and the examples and results show the problem. Supporting text: "Search by company name, previous name or company number. Even if you're unsure of the spelling."
 - Production database: the user first planned to run `docs/production-setup.md` themselves, then authorised the lead (28 Dec, evening) to do it with the existing migration and import scripts: check the target, stop unless it is empty, and never show a credential. The lead may also set up and redeploy Vercel if that can be done securely; otherwise the user does that step.
 - The user asked the lead to continue independently to a working public application.
+- Instead of a one-off script, the existing commands got `--plan`: production goes ahead without a person only when the real plan is exactly the approved one. No force option. Asked for by the user after reviewing the script, together with keeping real exit codes and errors visible.
 - The independent reviewer joined once the frontend was complete. Fixes from that review, with two small additions:
   - "None of them matches both Kerala and 2012." replaces "No company matches both…", which was untrue.
   - Company addresses in lower case open the company, and "tamilnadu" is read as Tamil Nadu.

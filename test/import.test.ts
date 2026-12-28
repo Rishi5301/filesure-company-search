@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { spawnSync } from 'node:child_process'
 import { readFile } from 'node:fs/promises'
 import { after, before, test } from 'node:test'
 import pg from 'pg'
@@ -189,6 +190,37 @@ test('an owner without superuser rights, as on Neon, can run every migration, im
     assert.equal((await migrate(url, { direction: 'down', count: 2 })).length, 2)
     assert.equal((await superuser.query(`select from pg_roles where rolname = 'app_reader'`)).rowCount, 0)
   } finally { await superuser.end(); await small.stop() }
+})
+
+test('production without a person: only the exact approved plan goes ahead', async () => {
+  const small = await temporaryDatabase({ load: false })
+  const db = new pg.Client(small.ownerUrl)
+  await db.connect()
+  try {
+    await migrate(small.ownerUrl, { direction: 'down', count: 2 }) // leaves the empty history table
+    const run = (...args: string[]) => {
+      const env = { ...process.env, PRODUCTION_DIRECT_URL: small.ownerUrl }
+      const done = spawnSync('node', ['--import', 'tsx', 'scripts/db.ts', ...args, '--production'], { env, encoding: 'utf8' })
+      return { code: done.status, text: done.stdout + done.stderr }
+    }
+    const count = async (what: string) => (await db.query(`select count(*)::int as n from ${what}`)).rows[0].n
+    const both = '0001_tables, 0002_read_only_role', full = '600 added, 0 updated, 0 removed, 90 old names added, 0 old names removed'
+
+    for (const plan of [[], ['--plan', ''], ['--plan', '0001_tables'], ['--plan', 'production']]) assert.equal(run('migrate', ...plan).code, 1, `${plan}`)
+    assert.equal(await count('pgmigrations'), 0)
+    assert.equal(run('migrate', '--plan', both).code, 0)
+    const again = run('migrate', '--plan', both) // nothing is waiting any more, so this plan is wrong
+    assert.equal(again.code, 1)
+    assert.match(again.text, /Real plan: +nothing/)
+    assert.equal(run('migrate', '--plan', '').code, 0)
+
+    for (const plan of [[], ['--plan', full.replace('600', '599')]]) assert.equal(run('import', ...plan).code, 1, `${plan}`)
+    assert.equal(await count('company'), 0)
+    assert.equal(run('import', '--plan', full).code, 0)
+    assert.equal(await count('company'), 600)
+    assert.equal(run('import', '--plan', full).code, 1) // nothing left to add
+    assert.equal(run('check').code, 0)
+  } finally { await db.end(); await small.stop() }
 })
 
 test('production is never the default', () => {
